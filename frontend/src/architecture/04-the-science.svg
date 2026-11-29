@@ -135,10 +135,11 @@
   <text class="itb l-en" x="755" y="228">Proposed</text>
   <text class="itb l-es" x="755" y="228">Propuestos</text>
   <text class="cd mono" x="755" y="246">B1, B2, B4, B5</text>
-  <text class="sub l-en" x="755" y="268">device WGS, flicker,</text>
-  <text class="sub l-es" x="755" y="268">WGS con dispositivo,</text>
-  <text class="sub l-en" x="755" y="284">robust, Pareto</text>
-  <text class="sub l-es" x="755" y="284">parpadeo, robusto</text>
+  <text class="sub l-en" x="755" y="268">device CG, flicker,</text>
+  <text class="sub l-es" x="755" y="268">CG con dispositivo,</text>
+  <text class="sub l-en" x="755" y="284">robust, continuation</text>
+  <text class="sub l-es" x="755" y="284">parpadeo, robusto,</text>
+  <text class="sub l-es" x="755" y="300">continuación</text>
   <text class="sub l-en" x="20" y="336">from the simplest published method to the five proposed ones; every method returns a phase mask, scored the same way through the chain above</text>
   <text class="sub l-es" x="20" y="336">del método publicado más simple a los cinco propuestos; todo método devuelve una máscara de fase, evaluada igual por la cadena de arriba</text>
   <rect class="ok" x="20" y="354" width="860" height="80" rx="8"/>
