@@ -276,9 +276,17 @@ def compute(learned: str, workers: int, out: Path) -> dict:
     sweep = {}
     for key, arm, start in [(str(nf), f"R{nf}", "random") for nf in sorted(set(SWEEP_NFIX) | {3, 12})] + [(f"net{nf}", f"N{nf}", "network") for nf in (1, 2, 3, 4, 6, 8, 12)]:
         its, fin, eff, uni = per_geo(arm, sweep_idx)
+        # every run's iterations to 1 percent (the budget plus one when never reached), so the excess over the freeze index can be
+        # read on the runs that converge alone (BL-050 residual L1, 0.02.005); the medians above include the capped runs
+        k1 = [int(_first_below(runs[arm][(i, s)]["rel_std"])) for i in sweep_idx for s in seeds_of(arm)]
+        nf = int(arm[1:])
+        conv = [k - nf for k in k1 if k <= BUDGET]
         sweep[key] = {"start": start, "n": len(sweep_idx), "iters_median": _med(its), "iters_q3": float(np.percentile(its, 75)),
                       "iters_ci": _boot_median(its, rng), "never_runs": never(arm, sweep_idx),
-                      "final_rel_std_median": _med(fin), "eff_median": _med(eff)}
+                      "final_rel_std_median": _med(fin), "eff_median": _med(eff), "nfix": nf, "k1_runs": k1,
+                      "converged_runs": len(conv), "excess_converged_median": _med(conv) if conv else None,
+                      "excess_converged_q1": float(np.percentile(conv, 25)) if conv else None,
+                      "excess_converged_q3": float(np.percentile(conv, 75)) if conv else None}
     res["sweep"] = sweep
     orc = {"geometries": [names[i][0] for i in range(ORACLE_N)], "traps": [names[i][1] for i in range(ORACLE_N)], "seed": 301}
     for nf in (1, 3, 12):
@@ -389,6 +397,10 @@ def emit(d: dict, outdir: Path) -> None:
     for nf in (3, 4, 6, 8, 12):
         s_ = S[str(nf)]
         mac(f"sw{wn[nf]}Ex", g(s_["iters_median"] - nf) if s_["iters_median"] <= d["budget"] else "none")
+        if s_.get("excess_converged_median") is not None:     # BL-050 L1: the excess on the runs that converge alone
+            mac(f"sw{wn[nf]}ExConv", g(s_["excess_converged_median"]))
+            mac(f"sw{wn[nf]}ExConvQ1", g(s_["excess_converged_q1"])); mac(f"sw{wn[nf]}ExConvQ3", g(s_["excess_converged_q3"]))
+            mac(f"sw{wn[nf]}Conv", s_["converged_runs"]); mac(f"sw{wn[nf]}Runs", len(s_["k1_runs"]))
     r3_ = np.array(A["R3"]["iters_per_geo"]); n3_ = np.array(A["N3"]["iters_per_geo"])
     mac("capRNotN", int(((r3_ > d["budget"]) & (n3_ <= d["budget"])).sum())); mac("capNNotR", int(((n3_ > d["budget"]) & (r3_ <= d["budget"])).sum()))
     mac("capBoth", int(((n3_ > d["budget"]) & (r3_ > d["budget"])).sum()))
