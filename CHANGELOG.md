@@ -15,6 +15,12 @@ tagged.
 - The efficiency-uniformity and aberration data scripts write `engine_version` in `b5.json` and `robust.json` (backlog BL-055).
 - The learned warm start's freeze sweep keeps every run's iterations to 1 percent and reports the excess over the freeze index on the
   runs that converge alone next to the medians that include the capped runs (backlog BL-050, residual L1).
+- The flicker-bounded sequence (B2) moves the traps by equal steps per hologram by default (`profile='linear'`; backlog BL-054); the
+  minimal-jerk profile, the default until 0.02.004, is the option `profile='min-jerk'`. The SLM rearrangement papers step the traps
+  equally per hologram and tie the transient dip to the largest step (Kim et al. 2019; Knottnerus et al. 2025), and the equal-step
+  profile has the smallest largest step at a given frame count (the minimal-jerk one is 15/8 times larger). `frames_for_move` and
+  `peak_step_fu` take the profile; with equal steps case C10's sort needs 74 frames instead of 137 and B2 leads linear phase
+  interpolation at 25 frames on 5 of 6 seeds (the method docstring's tables).
 
 ### Fixed
 
