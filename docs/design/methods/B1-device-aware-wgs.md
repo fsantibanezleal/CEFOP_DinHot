@@ -5,7 +5,7 @@
 | Ladder row | BS-1, tier beyond (SDD, Method ladder and Beyond the state of the art) |
 | Family, lane | beyond, device-aware, baked |
 | Targets, dimensions | traps, 2D (`SPEC.dims` is `(2,)`) |
-| Module | `data-pipeline/pipeline/model/holo/methods/beyond/b1_device_wgs.py` (`SPEC` line 45, `run` line 52) |
+| Module | `data-pipeline/pipeline/model/holo/methods/beyond/b1_device_wgs.py` (`SPEC` line 102, `run` line 144) |
 | Gate | `tests/methods/beyond/test_b1_device_wgs.py` |
 | Live port | none (lane `baked`; `getMethod('B1')` raises `NotLive`) |
 | Card | [B1](../../frameworks/B1_device-aware-wgs.md) |
@@ -33,11 +33,11 @@ Hologram quality on a pixelated SLM with pixel crosstalk, 4-bit-class phase and 
 
 ## Inputs and outputs
 
-- Inputs: `setup`, a `Target` of kind `traps` (a shaped field raises a `ValueError` naming `traps`, `b1_device_wgs.py` line 56), `budget` (`iterations` is the number of outer iterations), `rng`,
+- Inputs: `setup`, a `Target` of kind `traps` (a shaped field raises a `ValueError` naming `traps`, `b1_device_wgs.py` line 149), `budget` (`iterations` is the number of outer iterations), `rng`,
   optional `init` (overrides the warm start), `device` (a `core.device.Device`; with `None` the ideal model), `steps`, `warm`, `weights` (default False), `loss` (`'efficiency-level'`, the default, or `'normalized-error'`), `steepness`. Traps must be on FFT bins with $z = 0$ and no vortex when a
   device is given (the traps are read at the nearest bin). `steps < 1` or `warm < 0` raises a `ValueError`.
 - Output: `Result` with `phi` in $[0, 2\pi)$, one `history` entry per outer iteration (with `loss`), `fields` the trap fields on the device, `meta` (`steps`, `warm`, `evaluations`, `weights`,
-  `weight_update`, `loss`, `device_aware`).
+  `weight_update`, `loss`, `device_aware`, `best_iteration`, `efficiency_floor`, `stop`). `meta['stop']` names why the outer loop ended: `'no-step'` (a fixed point, below), `'iterations'` (the outer budget ran out) or `'deadline'`.
 
 ## The method
 
@@ -51,8 +51,10 @@ grid and the pixel-aperture envelope. The gradient is the closed form of `FocalF
 over each 3 by 3 block): no autodiff. The target level is the current efficiency $\eta$, so the steps flatten the traps without trading efficiency away; with the weights on they supply an integral feedback
 that the few steps per iteration lack, and the ablation shows that without them the spread is lower (update of 2026-11-14). Fletcher-Reeves CG with a strong-Wolfe line search restarts at every outer iteration, because the target is set again at each of them.
 
-In the code, per outer iteration (`b1_device_wgs.py` lines 77 to 86): the trap fields on the device, the weight update, `cost.target = sum|v|^2 * (w a)^2 / sum (w a)^2`, then
-`C.cg_minimize(cost.value_grad, phi, steps)`. The start is `warm` iterations of ideal-model weighted GS from the SR superposition (lines 64 to 67), or `init`.
+In the code, per outer iteration (`b1_device_wgs.py` lines 178 to 217): the trap fields on the device, the weight update (only with `weights=True`), `cost.target = sum|v|^2 * (w a)^2 / sum (w a)^2` (line 187), then
+`C.cg_minimize(deadline_fun(cost.value_grad, deadline), phi, steps, ...)` (line 196). The start is `warm` iterations of ideal-model weighted GS from the SR superposition (lines 159 to 164), or `init`.
+
+Stop on a fixed point (0.02.005, backlog BL-053, review finding DA-N3 of 2026-11-15). With the weight update off (the default), an outer iteration whose conjugate-gradient run accepts no step leaves the phase unchanged; the next outer iteration then sets the same target from the same field and repeats the same failed line search, so every later outer iteration is the same iterate. Until 0.02.004 the loop kept going: on G1 at 0.02.004 the accepted work stayed at 26 while the evaluations grew from 1381 to 11101 and the time from 127 to 779 s, so the stated time was the cost of failed line searches. The loop now records that iteration and stops, with `meta['stop'] = 'no-step'` (`b1_device_wgs.py` lines 216 to 218: `n_steps == 0 and not weights and not C.expired(deadline)`). The returned phase and the accepted work are the same to the bit, because the safeguard's best iterate cannot change at a fixed point (`test_a_stalled_run_stops_at_its_fixed_point_with_the_same_phase`; on a 2 x 2 test array, 150 evaluations against 998 for 20 outer iterations, CHANGELOG 0.02.005). The rule holds only with the weight update off: with `weights=True` the target moves even when the phase does not (the update integrates the trap ratios), so such an iteration is not a fixed point and the loop goes on, as before. `meta['stop']` is otherwise `'iterations'` (the outer budget ran out) or `'deadline'` (the deadline passed between outer iterations or inside a line search).
 
 Safeguard (added 2026-10-30). The weight update is an integrator, and three CG steps per outer iteration may not follow it on a device whose trap response is quantized and
 blurred. On the benchmark's square lattice on the C08 device one seed in two ran away inside B1's own model: the loss rose from 0.044 to 0.53 between outer iterations 2 and 4, the
@@ -68,17 +70,17 @@ every iterate, and `meta` names the returned one (`best_iteration`), the floor a
 |---|---|---|---|
 | `weights` | False (the weight update is an option) | `b1_device_wgs.py` | the ablation of the paper, update of 2026-11-14 |
 | `loss` | `'efficiency-level'` | `b1_device_wgs.py` | `'normalized-error'` is the loss of Schroff et al. 2023, eq (3) |
-| `steps` | 3 CG steps per outer iteration | `b1_device_wgs.py` line 47 | DinHot's choice (a few steps; the weights give the integral feedback) |
-| `warm` | 12 ideal-model GSW iterations | line 48 | Kim's $N$ = 12 (the number of WGS iterations before the phase freeze) |
-| `DEFAULT_OUTER` | 4 | line 49 | the budget of the acceptance test (`Budget(B1.DEFAULT_OUTER)`); `run` itself takes the number of outer iterations from `budget.iterations` and does not read the constant |
-| initial efficiency level of `TrapCost` | 0.9 | line 68 | overwritten at each iteration by the current efficiency (line 81), so it has no effect |
-| `EFFICIENCY_FLOOR` | 0.9 of the warm start's efficiency | `b1_device_wgs.py` | the ladder criterion's bound (efficiency at most 10 percent lower): an iterate below it is never returned |
+| `steps` | 3 CG steps per outer iteration | `b1_device_wgs.py` line 104 | DinHot's choice (a few steps; the weights give the integral feedback) |
+| `warm` | 12 ideal-model GSW iterations | line 105 | Kim's $N$ = 12 (the number of WGS iterations before the phase freeze) |
+| `DEFAULT_OUTER` | 4 | line 106 | the budget of the acceptance test (`Budget(B1.DEFAULT_OUTER)`); `run` itself takes the number of outer iterations from `budget.iterations` and does not read the constant |
+| initial efficiency level of `TrapCost` | 0.9 | line 166 | overwritten at each iteration by the current efficiency (line 187), so it has no effect |
+| `EFFICIENCY_FLOOR` | 0.9 of the warm start's efficiency | `b1_device_wgs.py` line 108 | the ladder criterion's bound (efficiency at most 10 percent lower): an iterate below it is never returned |
 
 ## Complexity and lane
 
 Per CG step one forward and one adjoint evaluation of the upsampled model, about 3 by 3 times the pixels of the plain FFT (2.4 times cheaper with the pruned transform, M13); the source's
 crosstalk model alone makes a hologram about 6 times slower. The research record asked for a time per iteration of at most three times the baseline; the ratio was not measured (not
-established). Lane `baked` (`SPEC`, line 45). The acceptance test takes about 31 s on the development machine (E3 report).
+established). Lane `baked` (`SPEC`, line 102). The acceptance test takes about 31 s on the development machine (E3 report).
 
 ## Acceptance criterion and gate
 
@@ -175,3 +177,7 @@ Read in full, Schroff et al. 2023 already put a pixel-crosstalk model inside a c
 | Seconds per hologram, median | 34 (crosstalk), 59 (full) | 34 and 58 | one CPU |
 
 Reading: the efficiency-level loss adds nothing measurable; the best-iterate safeguard did not act on these seeds; the weight update raises the spread from 0.030 to 0.205 percent on the crosstalk device (7 times) and from 0.242 to 0.729 on the 4-bit device (3 times). The gain belongs to the device model in the loop (without it the spread returns to 5.153 percent against 5.21 for M07: `ablBNoModelSig`, `sigmaMsevenHundred`). On the benchmark's C08 device at 100 iterations (2 seeds per cell) the factors over M07 are G1 1.90, G2 2.04, G3 4.82, G4 1.05, G6a 2.15 and G6b 2.08: both thresholds hold on the ring, the random set and the two large sets, not on the square lattice or the quasi-periodic set; at an equal wall-clock time of 1 s the refinement reads as better on 3 of 6 geometries and ties on 3 (`benchOneDevTimeProposed`, `benchOneDevTimeTie`). Time per hologram: 779 s to 1940 s on the benchmark geometries at 100 iterations against 0.37 s to 7.4 s for M07 (779 s against 2.728 s on G1; `benchSecGeo*` in `beyond_numbers.tex`). What the work keeps as its own: the transposition to point-trap arrays, the closed-form gradient of the point-trap loss, and the measurement that isolates the loss, the weights, the safeguard and the device model.
+
+## Update of 2026-11-29 (0.02.005): stop on a fixed point
+
+With the weight update off, the outer loop stops at the first outer iteration that accepts no conjugate-gradient step (`meta['stop'] = 'no-step'`), because that state is a fixed point and every later outer iteration would repeat one failed line search (backlog BL-053; CHANGELOG 0.02.005, Fixed). The returned phase and the accepted work are unchanged to the bit; only the evaluations and the time of a stalled run fall. With the weight update on the loop runs as before. Details and the line references are in The method, Stop on a fixed point. The measured tables above are the 0.02.004 generation and are not re-measured by this change.
