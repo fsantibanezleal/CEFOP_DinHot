@@ -283,3 +283,38 @@ def test_normalized_error_honours_the_deadline_and_counts_its_work():
     took = time.perf_counter() - t0
     assert took <= budget_s + 0.5 * per_run + 0.2, (took, budget_s, per_run)
     assert cut.meta["iterations"] < 1000 and cut.meta["loss"] == "normalized-error"
+
+
+def test_a_stalled_run_stops_at_its_fixed_point_with_the_same_phase():
+    """Must refute: the BL-053 stop changing the result. The fixture is the 0.02.004 code (no stop rule) on this target, device,
+    seed and a budget of 20 outer iterations, recorded on 2026-11-29 before the change: it accepted 9 conjugate-gradient steps in
+    its first outer iterations and then repeated one failed line search for the rest, 998 evaluations in all. The run now stops
+    at the first outer iteration that accepts no step, returns the same phase to the bit and the same work, and evaluates less."""
+    rec = np.load(Path(__file__).resolve().parents[2] / "fixtures" / "b1_stall_recorded_0_02_004.npz")
+    s = make_setup(32)
+    traps = bin_grid(s, 2, 2, 16)
+    r = B1.run(s, Target.from_traps(traps), device=DEVICE, budget=Budget(20), rng=Rng(4))
+    assert r.meta["stop"] == "no-step"
+    assert np.array_equal(r.phi, rec["phi"])
+    assert r.meta["cg_steps"] == int(rec["cg_steps"]) and r.meta["iterations"] == int(rec["iterations"])
+    assert r.meta["best_iteration"] == int(rec["best_iteration"])
+    n = len(r.history)
+    assert n < len(rec["rel_std"]) == 20
+    assert np.array_equal([h["rel_std"] for h in r.history], rec["rel_std"][:n])
+    assert np.all(rec["rel_std"][n - 1:] == rec["rel_std"][n - 1])          # the old run only repeated the stopping iterate
+    assert r.meta["evaluations"] < int(rec["evaluations"])
+
+
+def test_with_the_weight_update_a_step_free_iteration_is_not_a_stop():
+    """With ``weights=True`` the target moves although the phase does not, so the loop runs its whole budget as before."""
+    s = make_setup(32)
+    traps = bin_grid(s, 2, 2, 16)
+    r = B1.run(s, Target.from_traps(traps), device=DEVICE, budget=Budget(8), rng=Rng(4), weights=True)
+    assert r.meta["stop"] == "iterations" and len(r.history) == 8
+
+
+def test_the_deadline_is_named_as_the_stop():
+    s = make_setup(32)
+    traps = bin_grid(s, 2, 2, 16)
+    r = B1.run(s, Target.from_traps(traps), device=DEVICE, budget=Budget(20, time_s=1e-9), rng=Rng(4))
+    assert r.meta["stop"] == "deadline"

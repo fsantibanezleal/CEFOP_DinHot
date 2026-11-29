@@ -75,6 +75,15 @@ device model, not one; the over-budget rule of the report reads them). A run cut
 iterates it reached (the last accepted CG point) and the safeguard above still picks the returned one. ``meta['iterations']`` is the
 work done, the warm iterations plus the accepted CG steps, and the benchmark row's ``evaluations`` is the engine's count of
 forward and adjoint evaluations of the run.
+Stop on a fixed point (0.02.005, backlog BL-053, review finding DA-N3 of 2026-11-15). With the weight update off, an outer
+iteration whose conjugate-gradient run accepts no step leaves the phase unchanged; the next outer iteration then sets the same
+target from the same field and repeats the same failed line search, so every later outer iteration is the same iterate. Until
+0.02.004 the loop kept going: on G1 at 0.02.004 the accepted work stayed at 26 while the evaluations grew from 1381 to 11101 and
+the time from 127 to 779 s, so the stated time was the cost of failed line searches. The loop now records that iteration and
+stops (``meta['stop']`` is ``'no-step'``); the returned phase is the same to the bit, since the safeguard's best iterate cannot
+change at a fixed point (test ``test_a_stalled_run_stops_at_its_fixed_point_with_the_same_phase``). With the weight update on
+the target moves even when the phase does not (the update integrates the trap ratios), so such an iteration is not a fixed point
+and the loop goes on. ``meta['stop']`` is otherwise ``'iterations'`` (the outer budget ran out) or ``'deadline'``.
 Defaults and measured numbers: tests ``test_b1_device_wgs.py`` and the E3 report.
 """
 from __future__ import annotations
@@ -165,8 +174,10 @@ def run(setup: Setup, target: Target, *, device: Device | None = None, budget: B
     start = C.trap_history(0, v, traps.weight, t0)
     floor = EFFICIENCY_FLOOR * start["efficiency"]
     best = (phi.copy(), v, 0, start["rel_std"])
+    stop = "iterations"
     for it in range(1, budget.iterations + 1):
         if C.expired(deadline):
+            stop = "deadline"
             break
         v, _ = cost.fwd.fields(phi)
         if weights:
@@ -192,6 +203,7 @@ def run(setup: Setup, target: Target, *, device: Device | None = None, budget: B
                 phi, loss = accepted[-1][1], accepted[-1][2]
         cg_steps += n_steps
         if cut and not accepted:
+            stop = "deadline"
             break
         v, _ = cost.fwd.fields(phi)
         entry = C.trap_history(it, v, traps.weight, t0, loss=loss)
@@ -199,9 +211,13 @@ def run(setup: Setup, target: Target, *, device: Device | None = None, budget: B
         if entry["efficiency"] >= floor and entry["rel_std"] < best[3]:
             best = (phi.copy(), v, it, entry["rel_std"])
         if cut:
+            stop = "deadline"
+            break
+        if n_steps == 0 and not weights and not C.expired(deadline):   # a fixed point: every later outer iteration repeats it (BL-053)
+            stop = "no-step"
             break
     phi, v, best_it, _ = best
     return Result(phi=np.mod(phi, 2.0 * np.pi), history=history, fields=v,
                   meta={"iterations": warm_its + cg_steps, "warm_iterations": warm_its, "cg_steps": cg_steps, "steps": steps, "warm": warm, "evaluations": evals, "weights": w.tolist(), "weight_update": weights, "loss": loss_kind,
-                        "device_aware": device is not None, "best_iteration": best_it, "efficiency_floor": floor,
+                        "device_aware": device is not None, "best_iteration": best_it, "efficiency_floor": floor, "stop": stop,
                         "start_rel_std": start["rel_std"], "start_efficiency": start["efficiency"]})
