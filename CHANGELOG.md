@@ -3,6 +3,27 @@
 All notable changes to this product. Versions are X.XX.XXX (VERSION is the single source); every release is
 tagged.
 
+## [Unreleased]
+
+### Changed
+
+- Template 0.15.015 (with 0.15.014): `scripts/run_notebooks.py` copies `manuscripts/` into its check work tree (NB-092),
+  `scripts/check_manuscript_depth.py` counts the values an abstract prints, the guided-story check starts the shared Pages preview
+  at its mount (WB-021, `frontend/scripts/check_story_mode.mjs`, `tests/browser/story_preview_base.*`), and the bootstrap tests
+  resolve the primary environment through the workflow's resolver (a local run sets `CAOS_VENVS_ROOT`). The shell is pinned at
+  0.26.3; DinHot's Focus shows its App context, so it keeps the default Focus stage.
+- The efficiency-uniformity and aberration data scripts write `engine_version` in `b5.json` and `robust.json` (backlog BL-055).
+- The learned warm start's freeze sweep keeps every run's iterations to 1 percent and reports the excess over the freeze index on the
+  runs that converge alone next to the medians that include the capped runs (backlog BL-050, residual L1).
+
+### Fixed
+
+- The device-aware refinement (B1) stops at the first outer iteration that accepts no conjugate-gradient step when the weight update
+  is off (backlog BL-053): that state is a fixed point, so the returned phase and the accepted work are the same to the bit, and the
+  run no longer repeats one failed line search until its budget ends (on a 2 x 2 test array, 150 evaluations against 998 for 20
+  outer iterations). `meta['stop']` names why the run ended (`no-step`, `iterations` or `deadline`). With the weight update on the
+  target moves, so the loop runs as before.
+
 ## [0.02.004], 2026-11-20
 
 The benchmark compares the methods at equal wall clock, the first proposed method is what its measurements support, and the
