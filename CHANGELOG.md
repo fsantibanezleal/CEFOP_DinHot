@@ -3,7 +3,7 @@
 All notable changes to this product. Versions are X.XX.XXX (VERSION is the single source); every release is
 tagged.
 
-## [Unreleased]
+## [0.02.005], unreleased
 
 ### Changed
 
