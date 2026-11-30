@@ -29,7 +29,7 @@ Experiments (parts of ``--parts``):
     sequence misses 0.9, ``--seeds-long`` seeds;
   * ``c10`` (the sort of case C10 on the rearrangement plan, 25 frames and the frames of the bound), ``--seeds-c10`` seeds;
   * ``ablation`` (``ablate_b2``: the sequence without the lock, without the per-frame optimization, with 1 or 3 iterations per frame
-    and with a linear profile) on the acceptance task, ``--seeds-abl`` seeds;
+    and with the minimal-jerk profile, the default until 0.02.004) on the acceptance task, ``--seeds-abl`` seeds;
   * ``curves`` (the transient intensity of the worst moving trap along the acceptance move, first seed, every method).
 
 Six figure series and five tables come out of ``flicker.json`` (each named here with what it shows; the ``.tex`` figures are drawn
@@ -49,7 +49,7 @@ by the paper's own figure scripts, never here):
   T1 ``tab_main.tex``: the acceptance task at 13 frames, every method, mean, interval and the reading against each baseline;
   T2 ``tab_frames.tex``: the three frame counts of the acceptance task;
   T3 ``tab_long.tex``: the long moves and the C10 sort at the frames of the bound;
-  T6 ``tab_profile.tex``: the default minimal-jerk and the baselines' linear time profile, each read by the rule against every baseline;
+  T6 ``tab_profile.tex``: the default equal-step and the minimal-jerk time profile, each read by the rule against every baseline;
   T4 ``tab_bound.tex``: the frame-count equation against the frames used, the peak step in Fourier units and the ratio reached;
   T5 ``tab_abl_b2.tex``: the ablation of the sequence, with linear phase interpolation and per-frame GS as references.
 
@@ -329,12 +329,12 @@ def measure_c10(seeds: list[int], equal_frames: int = 25) -> dict:
 # ablation (content bar, 2026-11-03): the sequence with its components switchable
 
 def b2_variant(setup: Setup, start: TrapSet, dest: TrapSet, seed: int, frames: int, *, lock: bool = True,
-               frame_iterations: int = B2.DEFAULT_FRAME_ITERATIONS, linear_profile: bool = False) -> dict:
+               frame_iterations: int = B2.DEFAULT_FRAME_ITERATIONS, profile: str = B2.DEFAULT_PROFILE) -> dict:
     """The sequence of ``B2.run`` (held phases) with its components switchable: ``lock`` (the trap phases locked to the trajectory; off:
     every iteration takes the trap phases of the current field, as weighted GS does), ``frame_iterations`` (0: one inversion of the locked
-    field with unit weights per frame, no optimization), ``linear_profile`` (a linear time profile for the positions in place of the
-    minimal-jerk one). The defaults are ``B2.run`` (checked by the ablation)."""
-    at = B2.trajectory(start, dest, frames, profile=(lambda t: min(max(t, 0.0), 1.0)) if linear_profile else B2.min_jerk)
+    field with unit weights per frame, no optimization), ``profile`` (the time profile of the positions: the equal-step default of
+    0.02.005 or ``'min-jerk'``, the default until 0.02.004). The defaults are ``B2.run`` (checked by the ablation)."""
+    at = B2.trajectory(start, dest, frames, profile=B2.profile_of(profile)[0])
     a = np.sqrt(start.weight / np.mean(start.weight))
     phi0, _ = G.weighted_gs(setup, start, 30, Rng(seed), variant="pfwgs", n_fix=12)
     v0 = point_trap_projection(slm_field(phi0, setup), setup, start)
@@ -369,7 +369,7 @@ B2_VARIANTS = {
     "no_opt": ("without the per-frame optimization", {"frame_iterations": 0}),
     "iters_1": ("1 iteration per frame", {"frame_iterations": 1}),
     "iters_3": ("3 iterations per frame", {"frame_iterations": 3}),
-    "linear": ("linear time profile for the positions", {"linear_profile": True}),
+    "min_jerk": ("minimal-jerk time profile for the positions (the default until 0.02.004)", {"profile": "min-jerk"}),
 }
 
 
@@ -424,14 +424,14 @@ def readings(rows: list[dict], key=lambda r: r, metric: str = "transient_min_rat
 
 
 def profile_readings(data: dict) -> dict:
-    """The sequence with its default minimal-jerk time profile (the ablation's ``full`` variant) and with the baselines' linear profile
-    (``linear``) against each published sequence at the ablation's frames, paired by seed with the acceptance runs of the same task, the
+    """The sequence with its default equal-step time profile (the ablation's ``full`` variant, 0.02.005) and with the minimal-jerk
+    profile (``min_jerk``, the default until 0.02.004) against each published sequence at the ablation's frames, paired by seed with the acceptance runs of the same task, the
     same seeds and the same scoring (``check_full_vs_b2run`` shows the ``full`` variant equals ``B2.run``), on the dip and the spread."""
     abl = {r["seed"]: r for r in data["ablation"]["rows"]}
     runs = {r["seed"]: r for r in data["accept"]["runs"] if r["frames"] == data["ablation"]["frames"]}
     seeds = sorted(set(abl) & set(runs))
     out: dict = {"seeds": seeds}
-    for variant in ("full", "linear"):
+    for variant in ("full", "min_jerk"):
         out[variant] = {other: {"dip": read_pair([dip_pct(abl[s][variant]["min"]) for s in seeds],
                                                  [dip_pct(runs[s][other]["transient_min_ratio"]) for s in seeds]),
                                 "sigma": read_pair([abl[s][variant]["sigma_frame_max"] for s in seeds],
@@ -480,7 +480,7 @@ def figures(data: dict) -> dict:
 
 
 CAMEL = {"b2": "B", "lpi": "Lpi", "kim5": "KimFive", "kim10": "KimTen"}
-ABL_CAMEL = {"full": "Full", "no_lock": "NoLock", "no_opt": "NoOpt", "iters_1": "ItersOne", "iters_3": "ItersThree", "linear": "Linear"}
+ABL_CAMEL = {"full": "Full", "no_lock": "NoLock", "no_opt": "NoOpt", "iters_1": "ItersOne", "iters_3": "ItersThree", "min_jerk": "MinJerk"}
 
 
 def write_macros(data: dict, path: Path) -> None:
@@ -620,7 +620,7 @@ def write_macros(data: dict, path: Path) -> None:
     # the two time profiles read against each published sequence (tab_profile.tex)
     pr = profile_readings(data)
     L.append(macro("readProfileN", len(pr["seeds"])))
-    for variant, tag in (("full", "Default"), ("linear", "Linear")):
+    for variant, tag in (("full", "Default"), ("min_jerk", "MinJerk")):
         for other in ("lpi", "kim5", "kim10"):
             L.append(macro(f"readProfile{tag}{CAMEL[other]}Dip", pr[variant][other]["dip"]["result"]))
             L.append(macro(f"readProfile{tag}{CAMEL[other]}Sigma", pr[variant][other]["sigma"]["result"]))
@@ -702,7 +702,7 @@ def write_tables(data: dict, out: Path) -> None:
                             f"{sum(x >= 0.9 for x in vals)} of {len(vals)}", fmt(s[k]["sigma_frame_max"]["median"], 2), fmt(s[k]["phase_step_max"]["median"], 3)]))
     L.append("\\bottomrule\n\\end{tabular}\n")
     (out / "tab_abl_b2.tex").write_text("".join(L), encoding="utf-8")
-    # T6 the time profile of the positions: the default minimal-jerk profile and the baselines' linear profile, read by the rule
+    # T6 the time profile of the positions: the default equal steps (0.02.005) and minimal jerk (the default until 0.02.004), read by the rule
     pr = profile_readings(data)
     n = len(pr["seeds"])
     L = ["\\begin{tabular}{@{}l r r r l l l@{}}\n\\toprule\n",
@@ -710,7 +710,7 @@ def write_tables(data: dict, out: Path) -> None:
                     "Largest frame $\\sigma$ (\\%)", "Reading against per-frame GS, 5 iterations", "Against 10 iterations",
                     "Against linear phase interpolation"]),
          "\\midrule\n"]
-    for variant, name in (("full", "minimal-jerk (the default)"), ("linear", "linear (the baselines' profile)")):
+    for variant, name in (("full", "equal steps (the default)"), ("min_jerk", "minimal jerk (the default until 0.02.004)")):
         v = ab["summary"][variant]
         L.append(row_cells([name, f"{fmt(v['min']['mean'], 3)} ({fmt(v['min']['ci_lo'], 3)} to {fmt(v['min']['ci_hi'], 3)})",
                             fmt(v["phase_step_max"]["max"], 3), fmt(v["sigma_frame_max"]["median"], 2)]
