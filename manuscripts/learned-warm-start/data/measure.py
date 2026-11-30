@@ -399,7 +399,7 @@ def emit(d: dict, outdir: Path) -> None:
         mac(f"sw{wn[nf]}Ex", g(s_["iters_median"] - nf) if s_["iters_median"] <= d["budget"] else "none")
         if s_.get("excess_converged_median") is not None:     # BL-050 L1: the excess on the runs that converge alone
             mac(f"sw{wn[nf]}ExConv", g(s_["excess_converged_median"]))
-            mac(f"sw{wn[nf]}ExConvQ1", g(s_["excess_converged_q1"])); mac(f"sw{wn[nf]}ExConvQ3", g(s_["excess_converged_q3"]))
+            mac(f"sw{wn[nf]}ExConvLo", g(s_["excess_converged_q1"])); mac(f"sw{wn[nf]}ExConvHi", g(s_["excess_converged_q3"]))
             mac(f"sw{wn[nf]}Conv", s_["converged_runs"]); mac(f"sw{wn[nf]}Runs", len(s_["k1_runs"]))
     r3_ = np.array(A["R3"]["iters_per_geo"]); n3_ = np.array(A["N3"]["iters_per_geo"])
     mac("capRNotN", int(((r3_ > d["budget"]) & (n3_ <= d["budget"])).sum())); mac("capNNotR", int(((n3_ > d["budget"]) & (r3_ <= d["budget"])).sum()))
