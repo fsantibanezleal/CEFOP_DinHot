@@ -26,13 +26,15 @@ Every method runs on the product's cases with the same seeds and metrics, and is
   slmsuite 0.5.0 or against each other.
 - **Proposed methods** (5): device-aware conjugate-gradient refinement, flicker-bounded phase-continuous sequences, a learned warm start, an
   aberration-robust hologram and an efficiency-uniformity continuation, each tested and reported as it came out, with its mixed and negative
-  results. Each has a level 4 notebook. What the measured data say (the files are named in each item; the first two items are of the 0.02.005 engine):
+  results. Each has a level 4 notebook. What the measured data say (the files are named in each item; the first and the third items are of the 0.02.005 engine):
   - Device-aware conjugate-gradient refinement runs without the weight update by default, because on the acceptance task the update makes the
     spread about 7 times worse (`manuscripts/device-aware-refinement/data/beyond_numbers.tex`, `ablBWeightsRatio`). Its hypothesis H3 is
     refuted: on the benchmark device it keeps both thresholds (a spread at least 2 times below phase-fixed WGS at at least 0.9 of its
     efficiency) on 3 of the 6 geometries (the random set and the two large arrays, `benchOneDevPass`) and fails on the 10 x 10 lattice (factor
-    1.94), the ring of 36 (1.91) and the quasi-periodic set (1.30) (`.../data/tab_bench.tex`, `benchOneDevList`). At equal wall clock of 1 s the
-    benchmark reads it as the proposed method on 3 of 6 geometries and a tie on the other 3 (`benchOneDevTimeProposed`, `benchOneDevTimeTie`).
+    1.94), the ring of 36 (1.91) and the quasi-periodic set (1.30) (`.../data/tab_bench.tex`, `benchOneDevList`). At equal wall clock of 1 s against
+    phase-fixed WGS the device-aware paper reads it as the proposed method on 3 of 6 geometries and a tie on the other 3 (`benchOneDevTimeProposed`,
+    `benchOneDevTimeTie`); the benchmark's own reading, the best row of each kind on the crosstalk device, has it win the 10 x 10 lattice and
+    the random set and lose the ring to the superposition of prisms and lenses (2 wins, 1 loss).
     Its cost is minutes per hologram: a median of 35 s on the acceptance task against 0.71 s for phase-fixed WGS at 30 iterations, and 53 to 545
     s on the benchmark geometries at 10 outer iterations against 0.05 to 1.27 s (`secBXMedian`, `secMsevenThirty`, `benchTenSecRefMin`,
     `benchTenSecRefMax`, `benchTenSecMsevenMin`, `benchTenSecMsevenMax`). Since 0.02.005 the loop stops at its fixed point when the weight
@@ -46,7 +48,7 @@ Every method runs on the product's cases with the same seeds and metrics, and is
     exceeds the union of the five published points by 0.0119 (interval 0.0097 to 0.0141, 8 of 8 seeds, `hvFiveDiff`) on the 10 x 10 lattice, and
     by only 0.0015 at the reference (0, 0.9) (`hvRefFiveUNineDiff`), because the gain lies on the efficient side where the uniformity is far
     below one. It adds no better uniform end. 4 to 7 of its 20 points are dominated by iterates of the published methods (`frontDomMin`,
-    `frontDomMax`), so the curve it draws is not the Pareto front of the problem. The benchmark gives it no win: it stores one seed per geometry,
+    `frontDomMax`), so the curve it draws is not the Pareto front of the problem. The benchmark's hypervolume cells give it no win (at 1 s its row wins the spread cell G5 of the ideal device): it stores one seed per geometry,
     so all 7 cells at 30 iterations and all 7 at 100 are ties, and its margin is not negative on 5 of 7 geometries at 30 iterations and on 3 of 7 at
     100 (`benchTieThirty`, `benchTieHundred`, `benchPassThirty`, `benchPassHundred`).
   - The flicker-bounded sequence has a paper of its own and a measured scope. It moves the traps by equal steps per hologram by default since
