@@ -144,7 +144,7 @@
     {
       "kind": "manuscript",
       "concept_doi": "10.5281/zenodo.24267369",
-      "title": "Flicker-Bounded Phase-Continuous Hologram Sequences for Moving Optical Traps: Smaller Phase Steps and a Higher Transient Minimum than Per-Frame Gerchberg-Saxton and Linear Phase Interpolation in a Simulated Blend Model of the Display, Tied with the Per-Frame Method on Long Lattice Moves",
+      "title": "Flicker-Bounded Phase-Continuous Hologram Sequences for Moving Optical Traps: Smaller Phase Steps and a Higher Transient Minimum on the Acceptance Task than Per-Frame Gerchberg-Saxton and Linear Phase Interpolation in a Simulated Blend Model of the Display, Tied with the Per-Frame Method on Long Lattice Moves",
       "version": "0.02",
       "covers": [
         "BS-2"
@@ -153,7 +153,7 @@
     {
       "kind": "manuscript",
       "concept_doi": "10.5281/zenodo.24022462",
-      "title": "A Weighted-Cost Continuation Adds the Efficient Side of the Efficiency-Uniformity Trade-off of Holographic Optical Trap Arrays: Larger Hypervolume on One Lattice, No Better Uniform End, Two Spread Wins and One Loss on the Ideal Device and Two Losses on the Benchmark's Device at One Second, No Hypervolume Win on the Benchmark",
+      "title": "A Weighted-Cost Continuation Adds the Efficient Side of the Efficiency-Uniformity Trade-off of Holographic Optical Trap Arrays: Larger Hypervolume on One Lattice, No Better Uniform End, Two Spread Wins and Two Losses on the Ideal Device and Two Losses on the Benchmark's Device at One Second, No Hypervolume Win on the Benchmark",
       "version": "0.02",
       "covers": [
         "BS-5"

@@ -376,6 +376,20 @@ def write_numbers(d: dict, geo: dict[str, list[dict]]) -> None:
     mac("benchGOneEvalHundred", f"{g1_100['evaluations']['median']:.0f}")
     mac("benchGOneSecTen", f"{g1_10['time_s']['median']:.0f}")
     mac("benchGOneSecHundred", f"{g1_100['time_s']['median']:.0f}")
+    # the work of every geometry at the three outer budgets (review finding DA-N4, 0.02.005): the fixed-point stop shown on all of them
+    T = [r"\begin{tabular}{@{}l r r r r r r r r@{}}" + "\n" + r"\toprule" + "\n",
+         r"Geometry & \multicolumn{3}{c}{Evaluations of the device model} & \multicolumn{3}{c}{Time (s)} & Accepted work & $n$ \\" + "\n",
+         r" & 10 & 30 & 100 & 10 & 30 & 100 & (iterations) & \\" + "\n" + r"\midrule" + "\n"]
+    flat = 0
+    for g in geos:
+        r10, r30, r100 = row("B1", g, 10), row("B1", g, 30), row("B1", g, 100)
+        ev = [r["evaluations"]["median"] for r in (r10, r30, r100)]
+        flat += int(ev[1] == ev[2])
+        T.append(" & ".join([g] + [f"{v:.0f}" for v in ev] + [f"{r['time_s']['median']:.0f}" for r in (r10, r30, r100)]
+                            + [f"{r100['iterations']['median']:g}", str(r100["n_seeds"])]) + r" \\" + "\n")
+    T.append(r"\bottomrule" + "\n" + r"\end{tabular}" + "\n")
+    (HERE / "tab_evals.tex").write_text("".join(T), encoding="utf-8", newline="\n")
+    mac("benchEvalFlatCells", flat)
     # quasi-periodic lattice: the seeds on which the three forms return the same spread on the device
     rows4 = [r for r in geo["G4"] if r["device"]]
     mac("geoDSameSeeds", sum(1 for r in rows4 if abs(r["weights"]["sigma"] - r["no_weights"]["sigma"]) < 1e-9
