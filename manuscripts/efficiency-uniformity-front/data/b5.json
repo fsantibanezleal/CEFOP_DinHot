@@ -17,6 +17,11 @@
     "parts": "stored",
     "only_variants": "",
     "wall_clock_s": 0.017006999987643212
+   },
+   {
+    "parts": "stored",
+    "only_variants": "",
+    "wall_clock_s": 0.020613000000594184
    }
   ],
   "command": ".venv-pipeline/Scripts/python.exe manuscripts/efficiency-uniformity-front/data/measure.py --seeds 8 --seeds-abl 5 --seeds-timing 3"

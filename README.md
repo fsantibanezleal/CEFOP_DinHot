@@ -26,13 +26,19 @@ Every method runs on the product's cases with the same seeds and metrics, and is
   slmsuite 0.5.0 or against each other.
 - **Proposed methods** (5): device-aware conjugate-gradient refinement, flicker-bounded phase-continuous sequences, a learned warm start, an
   aberration-robust hologram and an efficiency-uniformity continuation, each tested and reported as it came out, with its mixed and negative
-  results. Each has a level 4 notebook. What the 0.02.004 data measured (the files are named in each item):
+  results. Each has a level 4 notebook. What the measured data say (the files are named in each item; the first two items are of the 0.02.005 engine):
   - Device-aware conjugate-gradient refinement runs without the weight update by default, because on the acceptance task the update makes the
     spread about 7 times worse (`manuscripts/device-aware-refinement/data/beyond_numbers.tex`, `ablBWeightsRatio`). Its hypothesis H3 is
     refuted: on the benchmark device it keeps both thresholds (a spread at least 2 times below phase-fixed WGS at at least 0.9 of its
-    efficiency) on 4 of the 6 geometries (the ring, the random set and the two large arrays) and fails on the 10 x 10 lattice (factor 1.90) and on
-    the quasi-periodic set (factor 1.05) (`.../data/tab_bench.tex`). At equal wall clock of 1 s the benchmark reads it as the proposed method on 3
-    of 6 geometries and a tie on the other 3 (`benchOneDevTimeProposed`, `benchOneDevTimeTie`). The normalized-error loss of Schroff et al. 2023,
+    efficiency) on 3 of the 6 geometries (the random set and the two large arrays, `benchOneDevPass`) and fails on the 10 x 10 lattice (factor
+    1.94), the ring of 36 (1.91) and the quasi-periodic set (1.30) (`.../data/tab_bench.tex`, `benchOneDevList`). At equal wall clock of 1 s the
+    benchmark reads it as the proposed method on 3 of 6 geometries and a tie on the other 3 (`benchOneDevTimeProposed`, `benchOneDevTimeTie`).
+    Its cost is minutes per hologram: a median of 35 s on the acceptance task against 0.71 s for phase-fixed WGS at 30 iterations, and 53 to 545
+    s on the benchmark geometries at 10 outer iterations against 0.05 to 1.27 s (`secBXMedian`, `secMsevenThirty`, `benchTenSecRefMin`,
+    `benchTenSecRefMax`, `benchTenSecMsevenMin`, `benchTenSecMsevenMax`). Since 0.02.005 the loop stops at its fixed point when the weight
+    update is off (`meta['stop']` is `no-step`), so on the 10 x 10 lattice the accepted work stays at 31 iterations and the evaluations of the
+    device model at 1,319 at 10 and at 100 outer iterations (`benchGOneIters`, `benchGOneEvalTen`, `benchGOneEvalHundred`, in
+    `manuscripts/device-aware-refinement/figures/fig_numbers.tex`). The normalized-error loss of Schroff et al. 2023,
     through the same warm start, device model, conjugate gradient and safeguard, gives the same spread within the seed ranges (0.031 percent
     against 0.030 on the crosstalk device, 5 seeds, `.../data/tab_schroff.tex`), so the gain over phase-fixed WGS comes from the device model in
     the loop and the conjugate-gradient steps, not from the loss.
@@ -43,11 +49,15 @@ Every method runs on the product's cases with the same seeds and metrics, and is
     `frontDomMax`), so the curve it draws is not the Pareto front of the problem. The benchmark gives it no win: it stores one seed per geometry,
     so all 7 cells at 30 iterations and all 7 at 100 are ties, and its margin is not negative on 5 of 7 geometries at 30 iterations and on 3 of 7 at
     100 (`benchTieThirty`, `benchTieHundred`, `benchPassThirty`, `benchPassHundred`).
-  - The flicker-bounded sequence has a paper of its own and a measured scope. On the acceptance task the per-frame GS with phase induction of Kim et
-    al. 2019 reaches a higher transient minimum intensity (0.953 against 0.923) with phase steps about five times larger (0.408 rad against 0.077
-    rad); the sequence beats linear phase interpolation (0.648), and the sequence holds for short steps per frame (on long moves linear phase
-    interpolation leads at equal frames) (`manuscripts/flicker-bounded-sequences/data/flicker_numbers.tex`, `accKimFiveTransMed`, `accBTransMed`,
-    `accKimFiveStepMax`, `accBStepMax`, `accLpiTransMed`).
+  - The flicker-bounded sequence has a paper of its own and a measured scope. It moves the traps by equal steps per hologram by default since
+    0.02.005 (minimal jerk, the default until 0.02.004, is the option `profile='min-jerk'`). On the acceptance task it reaches a higher transient
+    minimum intensity than the per-frame GS with phase induction of Kim et al. 2019 (mean 0.967 against 0.948 at 5 iterations per frame and 0.925
+    at 10) and than linear phase interpolation (0.644), with phase steps about five times smaller (0.086 rad against 0.408 rad)
+    (`manuscripts/flicker-bounded-sequences/data/flicker_numbers.tex`, `accBTransMean`, `accKimFiveTransMean`, `accKimTenTransMean`,
+    `accLpiTransMean`, `accBStepMax`, `accKimFiveStepMax`). On the sort of case C10 with the 74 frames of the step bound it keeps every moving
+    trap at 0.933 to 0.942 on 6 of 6 seeds against 0.043 to 0.732 for linear phase interpolation (`cTenFrames`, `cTenMetMin`, `cTenMetMax`,
+    `cTenLpiMin`, `cTenLpiMax`); on the long lattice moves it beats linear phase interpolation and ties the per-frame method, with 5 and 7 of 8
+    seeds at 0.9 (`longAMet`, `longBMet`, `longSeeds`), and at 25 frames no method reaches 0.9 on the sort (`cTenEqual`, `cTenBEqualMax`).
   - Two measured negatives remain: the learned warm start is refuted, and the aberration-robust hologram gives no robustness to pointing errors
     at its acceptance budget (it reaches 1.48 times only with a displacement prior optimized alone at five times that budget).
 
@@ -60,7 +70,8 @@ declared in `product.json` `manuscripts`.
   [10.5281/zenodo.23788731](https://doi.org/10.5281/zenodo.23788731) (concept DOI, always the latest version).
 - Manuscript on device-aware conjugate-gradient refinement (Zenodo, CC BY 4.0; the concept DOI of the manuscript that first treated it together
   with the flicker-bounded sequence): [10.5281/zenodo.23788733](https://doi.org/10.5281/zenodo.23788733) (concept DOI).
-- Manuscript on flicker-bounded phase-continuous sequences: in preparation (a paper of its own, no DOI yet).
+- Manuscript on flicker-bounded phase-continuous sequences (Zenodo, CC BY 4.0):
+  [10.5281/zenodo.24267369](https://doi.org/10.5281/zenodo.24267369) (concept DOI).
 - Manuscript on the weighted-cost continuation of the efficiency-uniformity trade-off (Zenodo, CC BY 4.0):
   [10.5281/zenodo.24022462](https://doi.org/10.5281/zenodo.24022462) (concept DOI).
 - Manuscript on aberration-robust holograms by expected-cost optimization (Zenodo, CC BY 4.0):

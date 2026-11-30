@@ -99,6 +99,11 @@ So with equal steps B2 leads LPI on the long sort at 25 frames on 5 of 6 seeds (
 74 frames on the same 5 seeds. Twice the frames do not lift the seeds that stay below the claim (12 bins: seeds 4 and 5 at 0.839 and
 0.031 with 31 frames, 0.771 and 0.004 with 62; 20 bins: seed 1 at 0.613 with 51 frames, 0.753 with 102), so their limit is again the
 phase path that the end phases prescribe, and more frames are not monotone (12 bins, seed 1: 0.912 with 31 frames, 0.876 with 62).
+The tables above follow the tests' design (M16's plan at ``max_step_bins`` 1.25, LPI as the test module's two independent endpoints
+interpolated linearly). The flicker-bounded paper measures the sort with its own aligned assignment and the rearrangement method's own
+LPI sequence (``manuscripts/flicker-bounded-sequences/data/measure.py``, ``measure_c10``): there the sequence meets 0.9 on 6 of 6 seeds at
+74 frames (0.933 to 0.942) and is above LPI and the per-frame GS on every seed. The two designs differ in the assignment and in the LPI
+implementation, so their seed-level numbers differ; the paper's are the published ones.
 
 Equal work (2026-11-14). ``budget.time_s`` is a deadline in every phase: frame 0 (``weighted_gs`` takes the deadline), every
 iteration of every later frame, and the frame loop. A frame cut by the deadline is kept with the iterations it ran.
