@@ -144,7 +144,7 @@
     {
       "kind": "manuscript",
       "concept_doi": "10.5281/zenodo.24267369",
-      "title": "Flicker-Bounded Phase-Continuous Hologram Sequences for Moving Optical Traps: Smaller Phase Steps than Per-Frame Gerchberg-Saxton, a Higher Transient Minimum with a Linear Time Profile on the Short Move and a Lower One with the Minimal-Jerk Profile",
+      "title": "Flicker-Bounded Phase-Continuous Hologram Sequences for Moving Optical Traps: Smaller Phase Steps and a Higher Transient Minimum than Per-Frame Gerchberg-Saxton and Linear Phase Interpolation in a Simulated Blend Model of the Display, Tied with the Per-Frame Method on Long Lattice Moves",
       "version": "0.02",
       "covers": [
         "BS-2"
