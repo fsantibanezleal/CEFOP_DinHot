@@ -197,3 +197,24 @@ def test_report_reads_both_proposed_rows_from_their_companion_data():
     r = {x["id"]: x for x in beyond_rows.rows()}
     assert "geometric mean" in r["B1"]["text"] and "95 percent" in r["B1"]["text"]
     assert "flicker-bounded-sequences" in r["B2"]["source"] and "mean over seeds" in r["B2"]["text"]
+
+
+def _macro(path: Path, name: str) -> str:
+    m = re.search(r"\\newcommand\{\\" + name + r"\}\{([^}]*)\}", path.read_text(encoding="utf-8"))
+    assert m, (path, name)
+    return m.group(1)
+
+
+def test_the_sdd_ladder_rows_state_the_benchmark_counts_of_the_current_data():
+    """Must refute: the SDD's ladder rows (printed in the technical report's ladder table) keeping a count of an earlier benchmark
+    (review finding C-m3 of 2026-11-30: BS-1 said 4 of 6 geometries after the 0.02.005 benchmark gave 3). The BS-1 row states the
+    device-aware paper's pass count over its geometries; the BS-2 row states the flicker-bounded paper's frames of the C10 sort."""
+    sdd = (ROOT / "docs" / "design" / "SDD.md").read_text(encoding="utf-8")
+    bs1 = next(line for line in sdd.splitlines() if line.startswith("| BS-1 |"))
+    bs2 = next(line for line in sdd.splitlines() if line.startswith("| BS-2 |"))
+    da = ROOT / "manuscripts" / "device-aware-refinement" / "data" / "beyond_numbers.tex"
+    passed = _macro(da, "benchOneDevPass")
+    cells = len(_macro(da, "benchOneDevList").replace(" and ", ", ").split(", "))
+    assert f"on {passed} of {cells}" in bs1, (passed, cells)
+    fb = ROOT / "manuscripts" / "flicker-bounded-sequences" / "data" / "flicker_numbers.tex"
+    assert f"{_macro(fb, 'cTenFrames')} frames" in bs2
