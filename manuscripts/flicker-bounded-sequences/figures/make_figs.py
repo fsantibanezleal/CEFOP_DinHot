@@ -59,7 +59,7 @@ def fig_theory() -> None:
     pts = [("acceptance, 13 frames", DATA["accept"]["bound"]["peak_step_fu"], DATA["accept_summary"]["13"]["b2"]["transient_min_ratio"]["median"]),
            ("12-bin move", DATA["long"]["moves"]["12"]["peak_step_fu"], float(np.median([r["b2"]["transient_min_ratio"] for r in DATA["long"]["moves"]["12"]["rows"]]))),
            ("20-bin move", DATA["long"]["moves"]["20"]["peak_step_fu"], float(np.median([r["b2"]["transient_min_ratio"] for r in DATA["long"]["moves"]["20"]["rows"]]))),
-           ("sort, 137 frames", DATA["c10"]["peak_step_fu"], float(np.median([r["bound"]["b2"]["transient_min_ratio"] for r in DATA["c10"]["rows"]]))),
+           (f"sort, {DATA['c10']['rows'][0]['bound']['frames']} frames", DATA["c10"]["peak_step_fu"], float(np.median([r["bound"]["b2"]["transient_min_ratio"] for r in DATA["c10"]["rows"]]))),
            ("sort, 25 frames", DATA["c10"]["peak_step_equal"], float(np.median([r["equal"]["b2"]["transient_min_ratio"] for r in DATA["c10"]["rows"]])))]
     marks = ["o", "s", "D", "^", "v"]
     for (lab, x, y), m in zip(pts, marks):
@@ -198,9 +198,9 @@ def fig_long() -> None:
     axes[0, 0].legend(loc="lower left", frameon=False, fontsize=6.6)
     fig.tight_layout()
     save(fig, "fig-long")
-    # facts used in the text about panel (d): both per-frame sequences are above the sequence and above linear interpolation on every seed
+    # fact used in the text about panel (d) (0.02.005, equal steps): no method reaches 0.9 on the sort at the equal frames
     rows = panels[3][1]
-    assert all(min(r["kim5"], r["kim10"]) > max(r["b2"], r["lpi"]) for r in rows), "text claim about panel (d) no longer holds"
+    assert all(max(r[m] for m in METHODS) < 0.9 for r in rows), "text claim about panel (d) no longer holds"
 
 
 def fig_seconds() -> None:
@@ -219,7 +219,7 @@ def fig_seconds() -> None:
 def fig_ablation() -> None:
     ab = DATA["figures"]["ablation"]
     names = {"full": "all components", "no_lock": "no trajectory\nlock", "no_opt": "no per-frame\noptimization", "iters_1": "1 iteration\nper frame",
-             "iters_3": "3 iterations\nper frame", "linear": "linear time\nprofile"}
+             "iters_3": "3 iterations\nper frame", "min_jerk": "minimal-jerk\nprofile"}
     fig, ax = plt.subplots(figsize=(7.2, 3.3))
     for i, k in enumerate(names):
         v = np.asarray(ab[k])
