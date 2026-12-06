@@ -1670,3 +1670,32 @@ def test_m33_a_method_of_an_attribute_of_the_object_is_not_a_method_of_the_objec
     assert len(method_cells_of(root, bar_doc("en", 2, methods=0, extra_code=cells))) == 1
     chain = ("# import\nimport fakepkg", "# build\nm = fakepkg.Model(k=3)", "# fit and predict\ny = m.fit(x).predict(z)", "# a table item\narms = {'a': m}\nv = arms['a'].score(x, y)")
     assert len(method_cells_of(root, bar_doc("en", 2, methods=0, extra_code=chain))) == 2
+
+
+@pytest.mark.parametrize("codepoint", [p for p in range(32) if p not in {9, 10, 13}] + [127])
+@pytest.mark.parametrize("cell_type", ["markdown", "code"])
+@pytest.mark.parametrize("line_array", [False, True])
+def test_adversarial_decoded_source_controls_are_refused(repo: Path, codepoint: int, cell_type: str, line_array: bool) -> None:
+    rel = "01-basics/01-note.ipynb"
+    target = repo / "notebooks/en" / rel
+    doc = json.loads(target.read_text(encoding="utf-8"))
+    index = next(i for i, cell in enumerate(doc["cells"]) if cell["cell_type"] == cell_type)
+    source = CHECK.text_of(doc["cells"][index]["source"]) + "\nEscape corruption: " + chr(codepoint)
+    doc["cells"][index]["source"] = source.splitlines(keepends=True) if line_array else source
+    # splitlines treats some controls as separators; joining must preserve every byte.
+    if line_array:
+        doc["cells"][index]["source"] = [source[:10], source[10:]]
+    write_json(target, doc)
+    if codepoint < 32:
+        assert chr(codepoint).encode() not in target.read_bytes()  # JSON escapes hide the raw control.
+    assert found(repo, f"notebooks/en/{rel}", f"cell {index + 1}", f"U+{codepoint:04X}", "source")
+
+
+@pytest.mark.parametrize("line_array", [False, True])
+def test_literal_latex_and_allowed_source_whitespace_pass(repo: Path, line_array: bool) -> None:
+    rel = "01-basics/01-note.ipynb"
+    def change(doc: dict) -> None:
+        source = CHECK.text_of(doc["cells"][0]["source"]) + "\n\tSpanish: preparación; presión.\r\n" + r"$\bar{x}=\frac{\sum_i x_i}{n}$"
+        doc["cells"][0]["source"] = [source[:10], source[10:]] if line_array else source
+    edit(repo, "en", rel, change)
+    assert CHECK.form_findings(repo) == []

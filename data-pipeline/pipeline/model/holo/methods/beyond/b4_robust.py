@@ -10,8 +10,8 @@ aberration (arXiv 2512.15967 is the nearest, per the SDD).
 Method. Minimise the expected loss over residual Zernike coefficients ``a_k ~ N(0, s_a^2)`` (Noll 4 to 11, waves,
 piston and tilts excluded),
 
-.. math:: \min_\phi \; \mathbb E_a\, Lig(\phi + 2\pi W(a)ig),\qquad
-          L = rac{\sum_m (I_m - T_m)^2}{\sum_m T_m^2},
+.. math:: \min_\phi \; \mathbb E_a\, L\big(\phi + 2\pi W(a)\big),\qquad
+          L = \frac{\sum_m (I_m - T_m)^2}{\sum_m T_m^2},
 
 with ``W`` the wavefront (``core.zernike.phase_from_coeffs``) added to the SLM phase as in the total-phase sum of
 Nogrette et al. 2014 (dossier S9) and ``T_m = 0.9 e_nom w_m / sum w`` (``e_nom``: efficiency of the starting hologram).

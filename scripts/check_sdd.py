@@ -10,7 +10,7 @@ only appears in a string, a comment, another test's body or a skipped test.
 Checks, in increasing strength:
 
 0. **The executive view** (CAOS_MANAGE ``conventions/problem-context-first.md``, decided 2026-10-13; template 0.07.000): the
-   product commits ``content/executive.json``, valid against the shell's ``executive.schema.json`` version 2.0.0 (read from
+   product commits ``content/executive.json``, valid against the shell's ``executive.schema.json`` version 2.1.0 (read from
    ``frontend/node_modules/@fasl-work/caos-app-shell/src/content/``; without ``npm ci``, or with an older schema, the check
    fails and says so, never passes), each finding naming the field path. The file frames a problem space for a decision
    maker: a title, a key statement, headline figures, the five sub-tabs (pain, context, situation, trends, proposal) at their
@@ -108,7 +108,7 @@ BRIEF = "Executive brief"
 GUIDE = "see docs/guides/06_executive-brief.md"
 EXEC_FILE = "content/executive.json"
 EXEC_SCHEMA = "frontend/node_modules/@fasl-work/caos-app-shell/src/content/executive.schema.json"
-EXEC_SCHEMA_VERSION = "2.0.0"  # the contract: the schema of shell 0.13.x and 0.14.x; an older installed schema is refused
+EXEC_SCHEMA_VERSION = "2.1.0"  # exact contract installed by the pinned shell 0.26.4; an older schema is refused
 # The 4 C's of the proposal, in order (conventions/problem-context-first.md): the shell's FOUR_CS names, English and Spanish.
 FOUR_CS = (("Choice", "Elección"), ("Context", "Contexto"), ("Cost", "Costo"), ("Control", "Control"))
 MAX_WORDS = 30
@@ -362,9 +362,9 @@ def schema_findings(data: dict) -> list[str]:
         validator = jsonschema.Draft202012Validator(schema)
     except (ValueError, OSError, jsonschema.SchemaError) as e:
         return [f"{EXEC_SCHEMA} cannot be read as a JSON Schema: {e}"]
-    if f"version {EXEC_SCHEMA_VERSION}" not in str(schema.get("title", "")):
+    if schema.get("title") != f"CAOS executive view data, version {EXEC_SCHEMA_VERSION}":
         return [f"{EXEC_SCHEMA} is not version {EXEC_SCHEMA_VERSION} (its title says {schema.get('title')!r}): the executive view is written to "
-                f"schema {EXEC_SCHEMA_VERSION} of shell 0.13.x and 0.14.x; run 'npm ci' in frontend/ with the pinned shell"]
+                f"schema {EXEC_SCHEMA_VERSION} of the pinned shell; run 'npm ci' in frontend/ with the pinned shell"]
     out: list[str] = []
     for err in sorted(validator.iter_errors(data), key=lambda e: [str(p) for p in e.absolute_path]):
         where = field_path(err.absolute_path)
@@ -460,6 +460,8 @@ def text_fields(d: dict) -> list[tuple[str, dict, int | None, int | None]]:
         figure(f"pain.figures[{i}]", f)
     for i, c in enumerate(pain["causes"]):
         add(f"pain.causes[{i}].cause", c["cause"])
+        if "weight_note" in c:
+            add(f"pain.causes[{i}].weight_note", c["weight_note"], 1, 8)
     add("context.key_message", context["key_message"], 1)
     for i, p in enumerate(context["paragraphs"]):
         add(f"context.paragraphs[{i}]", p, None, MIN_PARAGRAPH_WORDS)
@@ -528,7 +530,7 @@ def rules_findings(d: dict) -> list[str]:
         if row["c"]["en"] != en or row["c"]["es"] != es:
             found = f'"{row["c"]["en"]}" and "{row["c"]["es"]}"'
             add(f"proposal.four_cs[{i}].c", f'must be "{en}" in English and "{es}" in Spanish (the 4 C\'s in order); found {found}')
-    total = sum(c["weight"] for c in d["pain"]["causes"])
+    total = sum(c["weight"] for c in d["pain"]["causes"] if c["weight"] is not None)
     if total > 100:
         add("pain.causes", f"the weights add to {total} percent; non-overlapping causes add to at most 100")
     roles = {(r["role"]["en"], r["role"]["es"]) for r in d["situation"]["roles"]}
