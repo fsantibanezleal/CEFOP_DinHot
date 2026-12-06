@@ -7,7 +7,7 @@ $$\phi_j = \arg \sum_m e^{+i\Delta_j^m}\,\frac{V_m}{|V_m|}\Big[(1-\alpha) + \fra
 Default ``alpha = 0.5`` (the paper value, e = 0.93, u = 0.79 at 30 iterations). The bracket is the printed Eq. (16) (checked
 against Eq. (15) on the open-access full text; xi of the paper is alpha here), and the original adaptive-additive text of
 Soifer, Kotlyar and Doskolovich was not opened. The paper states no rescaling of $|V_m|$. The printed bracket depends on the absolute scale of $|V_m|$ (fractions of the input power,
-about 0.1 on the 10x10 task, so $lpha/|V_m|$ dominates and the iteration oscillates: u = 0.04 to 0.4, below GS, measured).
+about 0.1 on the 10x10 task, so $\alpha/|V_m|$ dominates and the iteration oscillates: u = 0.04 to 0.4, below GS, measured).
 ``scale='mean'`` (default) expresses $|V_m|$ in units of its mean over the traps, which reproduces the published trend
 (u about 0.68 against 0.60 for GS at the same efficiency); ``scale='absolute'`` is the bracket exactly as printed.
 Same SR start and forms as M04. Defaults: ``alpha=0.5``, ``scale='mean'``, ``form='auto'``.

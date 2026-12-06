@@ -97,7 +97,10 @@ def pytest_sessionfinish(session: pytest.Session, exitstatus: int) -> None:
     changed: list[str] = []
     for key in sorted(candidates):
         path = ROOT / pathlib.PurePosixPath(key)
-        if not path.is_file():
+        if key not in before_stats:
+            if path.is_file():
+                changed.append(key)
+        elif not path.is_file():
             changed.append(key)
         elif key in before_bytes:
             if hashlib.sha256(path.read_bytes()).hexdigest() != before_bytes[key]:

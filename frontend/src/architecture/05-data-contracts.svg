@@ -72,8 +72,8 @@
   <rect class="ok" x="355" y="184" width="190" height="25" rx="6"/>
   <text class="itb mono" x="450" y="201" text-anchor="middle">benchmark-results</text>
   <path class="flow" d="M547,196 H561" marker-end="url(#dh5-arrow)"/>
-  <text class="it l-en" x="572" y="201">the Benchmark page · Pareto view</text>
-  <text class="it l-es" x="572" y="201">la página Benchmark · vista de Pareto</text>
+  <text class="it l-en" x="572" y="201">the Benchmark page · the Trade-off view</text>
+  <text class="it l-es" x="572" y="201">la página Benchmark · la vista Compromiso</text>
   <text class="it l-en" x="330" y="232" text-anchor="end">stages/train.py (in progress)</text>
   <text class="it l-es" x="330" y="232" text-anchor="end">stages/train.py (en curso)</text>
   <path class="flow" d="M338,227 H352" marker-end="url(#dh5-arrow)"/>

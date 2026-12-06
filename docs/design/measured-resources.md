@@ -12,7 +12,7 @@ Measured on 2026-10-28 on the tree of the release branch.
 
 ```
 $ find data/derived -type f | xargs du -cb | tail -1
-2046947	total
+2046947 total
 $ find data/derived -type f | wc -l
 33
 $ ls -l models/cgh-net.onnx

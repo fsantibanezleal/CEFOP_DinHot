@@ -38,8 +38,10 @@ the target is set again at each of them. The option `loss='normalized-error'` ru
 
 ## Implementation
 
-Defaults (`b1_device_wgs.py`, lines 47 to 49): `steps = 3` CG steps per outer iteration, `warm = 12` ideal-model GSW iterations from the SR superposition (Kim's $N$), 4
+Defaults (`b1_device_wgs.py`, lines 104 to 106): `steps = 3` CG steps per outer iteration, `warm = 12` ideal-model GSW iterations from the SR superposition (Kim's $N$), 4
 outer iterations. Reading the traps off the device's focal field uses the nearest FFT bin (traps on bins, $z = 0$, no vortex). `init` overrides the warm start.
+
+Stop on a fixed point (0.02.005, backlog BL-053). With the weight update off (the default), an outer iteration whose conjugate-gradient run accepts no step leaves the phase unchanged, and every later outer iteration would repeat the same target and the same failed line search; the loop therefore stops there (`b1_device_wgs.py` lines 216 to 218) and `meta['stop']` is `'no-step'`. The returned phase and the accepted work are the same to the bit as if the budget had run out. With the weight update on the target moves even when the phase does not, so such an iteration is not a fixed point and the loop goes on. `meta['stop']` is otherwise `'iterations'` (the outer budget ran out) or `'deadline'`.
 
 ## Acceptance criterion and test
 

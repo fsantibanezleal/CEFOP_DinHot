@@ -565,7 +565,8 @@ def run_all(args) -> dict:
     seeds = list(range(1, args.seeds + 1))
     three = seeds[:3]
     t_start = time.time()
-    data: dict = {"meta": {"seeds": seeds, "ensemble_size": N_ENS, "ensemble_seed": TEST_SEED, "iterations": ITERS, "warm": WARM,
+    data: dict = {"meta": {"engine_version": (ROOT / "VERSION").read_text(encoding="utf-8").strip(),   # BL-055
+                           "seeds": seeds, "ensemble_size": N_ENS, "ensemble_seed": TEST_SEED, "iterations": ITERS, "warm": WARM,
                            "aberration": B4.DEFAULT_ABERRATION, "level_fraction": B4.DEFAULT_LEVEL_FRACTION,
                            "q": B4.DEFAULT_Q, "lr": B4.DEFAULT_LR, "held_out_seeds": list(HELD_OUT), "workers": args.workers,
                            "command": "python manuscripts/aberration-robust-hologram/data/measure.py "

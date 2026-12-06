@@ -259,7 +259,9 @@ def benchmark_summary(ladder: list[dict]) -> dict:
             "skipped": len(r["skipped"]), "skipped_reasons": skipped,
             "seeds_min": min((x["n_seeds"] for x in rows), default=0), "seeds_max": max((x["n_seeds"] for x in rows), default=0),
             "by_geometry": by_geometry, "by_method": by_method, "ring": ring, "pareto": r.get("pareto") or [],
-            "grid_100": {f"{m}/{g}/{d}": x["rel_std_pct"]["median"] for (m, g, d), x in it100.items()}}
+            "grid_100": {f"{m}/{g}/{d}": x["rel_std_pct"]["median"] for (m, g, d), x in it100.items()},
+            "iters_read": {f"{m}/{g}/{d}": x["iterations"]["median"] for (m, g, d), x in t1.items()},
+            "time_100": {f"{m}/{g}/{d}": x["time_s"]["median"] for (m, g, d), x in it100.items()}}
 
 
 def bench_leader(bench: dict, device: str) -> dict | None:
@@ -731,10 +733,20 @@ def main() -> int:
                 L.append(macro(f"ring{nm}{tag}N", b["n_seeds"]))
         L.append(macro(f"ring{nm}Reading", r["result"] if key == "time" else "not read as a win"))
     for device, nm in (("ideal", "Ideal"), ("device", "Device")):
-        for mid, tag in (("B1", "BOne"), (ID["gs"], "GS"), (ID["pfwgs"], "PF")):
-            v = bench["by_method"].get(mid, {}).get(device)
-            if v:
-                L.append(macro(f"benchSec{nm}{tag}", f"{v['time_s']:.3g}"))
+        # F-R6: the three times are medians over the point geometries on which all three methods ran, so that they compare like with like
+        trio = (("B1", "BOne"), (ID["gs"], "GS"), (ID["pfwgs"], "PF"))
+        common = [g for g in bench["point_geometries"]
+                  if all(f"{mid}/{g}/{device}" in bench["time_100"] for mid, _ in trio)]
+        if common:
+            for mid, tag in trio:
+                L.append(macro(f"benchSec{nm}{tag}", f"{statistics.median(bench['time_100'][f'{mid}/{g}/{device}'] for g in common):.3g}"))
+            L.append(macro(f"benchSec{nm}Set", ", ".join(common)))
+            L.append(macro(f"benchSec{nm}SetN", len(common)))
+    # F-R7: the iteration counts of the cold crosstalk replication at the read row keep their half iteration (a median of 1.5 is not 2)
+    for gid, gtag in (("G1", "Gone"), ("G3", "Gthree")):
+        it = bench["iters_read"].get(f"{ID['crosstalkcg']}/{gid}/device")
+        if it is not None:
+            L.append(macro(f"sc{gtag}IterMed", f"{it:.1f}".rstrip("0").rstrip(".") if abs(it - round(it)) < 1e-9 else f"{it:.1f}"))
     # M-3 and m-5: the warm-start control and the companion statistics, from the companion papers' own data and named as they state them
     wn = (HERE.parents[1] / "learned-warm-start" / "data" / "warm_numbers.tex").read_text(encoding="utf-8")
     wm = {k: v for k, v in re.findall(r"\\newcommand\{\\(\w+)\}\{([^}]*)\}", wn)}

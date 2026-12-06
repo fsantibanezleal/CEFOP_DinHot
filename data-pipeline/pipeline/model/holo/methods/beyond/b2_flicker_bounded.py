@@ -14,13 +14,29 @@ is the phase-fixed weighted GS of Kim et al. 2019 (dossier D1.3) with the trap p
     \phi_j = \arg \sum_m c_m e^{+i\Delta_j^m(x_m(s))},
 
 started from the previous frame's hologram and weights (warm start: a few iterations per frame). The positions follow
-the minimal-jerk profile ``x_m(s) = x_m(0) + (x_m(S) - x_m(0))\,(10\tau^3 - 15\tau^4 + 6\tau^5)``, ``tau = s / S``. The
+a time profile ``x_m(s) = x_m(0) + (x_m(S) - x_m(0))\,h(\tau)``, ``tau = s / S``: ``profile='linear'`` (the default since
+0.02.005) takes equal steps, ``h = tau``; ``profile='min-jerk'`` (the default until 0.02.004) takes the minimal-jerk profile
+``h = 10\tau^3 - 15\tau^4 + 6\tau^5``. The
 phases are ``theta_m(s) = theta_m(0) + \mathrm{wrap}(\theta_m^{end} - \theta_m(0))\,h(\tau)`` with the same ``h`` (default:
 ``theta^{end} = theta(0)``, phases held), and ``run`` raises ``ValueError`` if the phase step per frame exceeds
 ``phase_velocity_max`` (default 0.3 rad; LPI paper: slips of several tenths of pi barely mattered, near pi lost atoms).
 Frame 0 is a cold phase-fixed WGS of ``budget.iterations`` iterations; later frames use ``frame_iterations`` (default 10).
 The optimization drops the penalty form of the dossier's loss (``lambda sum (arg V - theta)^2``) for the hard lock,
 which is its ``lambda -> infinity`` limit.
+
+Time profile (0.02.005). The
+SLM rearrangement papers step the traps by equal amounts per hologram and tie the transient dip to the largest step: Kim et al.
+2019 (Opt. Express 27, 2184, Sec. 2) bound the transient minimum by ``exp(-delta^2 / (2 w_0^2))`` for a step ``delta`` and pick the
+frame count so that ``delta << w_0``; Knottnerus et al. 2025 (SciPost Phys. 19, 118, arXiv 2501.01391, Sec. 3) take at most one
+Fourier unit per hologram with linear interpolation. At a given frame count the equal-step profile has the smallest largest step;
+the minimal-jerk profile's is ``PEAK_JERK = 15/8`` times larger. Smooth profiles are reported better for atom retention and
+motional heating on acousto-optic and conveyor transport whose move time approaches the trap period (Hickman and Saffman 2020,
+Phys. Rev. A 101, 063411: the heating of either profile becomes negligible for long transports); a hologram sequence of 13 to 21
+frames at 1 to 3 ms per frame is far slower than that, and DinHot models no heating. Measured in the flicker-bounded paper of
+0.02.004 (``data/tab_profile.tex``, 6 seeds): with equal steps the sequence reaches a higher transient minimum than per-frame
+weighted GS with phase induction and than linear phase interpolation, while with the minimal-jerk profile at 13 frames its largest
+step (0.31 Fourier units) exceeds the claim's step bound (0.2) and it loses the dip to per-frame GS. The default is therefore
+``'linear'``; ``'min-jerk'`` stays an option.
 
 Transient intensity (DinHot's model: the LPI paper reports a measurement, not a transient equation, so the model ranks
 methods under one display model and is not calibrated against a measured display).
@@ -32,9 +48,10 @@ function. Not modelled: SLM refresh rate, the temporal response of the device.
 
 Limit of the claim (measured, case C10, ``frames_for_move``). The blend model has a closed form for a pattern that shifts by
 ``delta`` Fourier units (``lambda f / (n_pix p)``) between two frames: with a flat input, the trap read half way has the amplitude
-``sinc(delta / 2)``, so its intensity falls to ``sinc^2(delta / 2)`` of the frame's (0.9 at ``delta`` = 0.35 Fourier units); the
-minimal-jerk profile moves fastest by ``PEAK_JERK = 15/8`` times the mean step, so the frames needed grow with the move: ``frames - 1 >=
-PEAK_JERK L / delta`` for a move of ``L`` Fourier units. That is an upper bound, and the lowest moving trap measured 0.03 to
+``sinc(delta / 2)``, so its intensity falls to ``sinc^2(delta / 2)`` of the frame's (0.9 at ``delta`` = 0.35 Fourier units); a
+profile moves fastest by its peak factor ``P`` times the mean step (``P = 1`` for equal steps, ``PEAK_JERK = 15/8`` for minimal
+jerk), so the frames needed grow with the move: ``frames - 1 >= P L / delta`` for a move of ``L`` Fourier units. The figures of this
+paragraph and the next were measured with the minimal-jerk profile (the default until 0.02.004). That is an upper bound, and the lowest moving trap measured 0.03 to
 0.07 below it (frame-to-frame changes of the other traps). The acceptance task moves 4 bins (2 Fourier units at padding 2) in the
 default 13 frames, a peak step of 0.31 Fourier units, and meets 0.9. The sort of C10, on M16's own plan, moves 16 of its 36 traps by up to 29 bins
 (14.5 Fourier units) with the end phases of the final hologram given (``end_phases``; held phases dim the moving traps to 0.177 on seed 1, the phases that
@@ -64,6 +81,29 @@ phases are given, on most seeds and not on all: on the acceptance lattice with t
 below with twice the frames as well (0.023 and 0.768 at 12 bins, 0.584 and 0.847 at 20), so their limit is the phase path the
 end phases prescribe and not the frame count. LPI does not reach 0.9 in any row. Measured 2026-10-29 after the GS family was
 made the ladder methods' own rules (``optim/_gs_family.py``); the transient model is not calibrated in absolute terms.
+
+With the equal-step default (measured 2026-11-29 on the 0.02.005 engine, the same tasks, seeds and end phases; test
+``test_long_moves_and_the_c10_sort_with_the_equal_step_default``) the 13 default frames allow moves of 2.4 Fourier units under the claim's
+step bound (1.3 with minimal jerk) and ``frames_for_move`` names about half the frames:
+
+    acceptance lattice, two columns moved (8 seeds)    13 frames             frames_for_move frames
+    12 bins (6 Fourier units)                          median 0.800, 0 of 8  31: median 0.927, 5 of 8 at 0.9 or above
+    20 bins (10 Fourier units)                         median 0.564, 0 of 8  51: median 0.934, 7 of 8
+
+    C10 sort on M16's plan, seeds 1 to 6               25 frames             74 frames (frames_for_move; 137 with minimal jerk)
+    B2 (end phases given)                              0.676 to 0.743        0.930 to 0.946 on 5 of 6 seeds; seed 2 0.206
+    LPI                                                0.320 to 0.594        0.357 to 0.690
+    held phases, seed 1                                0.150
+
+So with equal steps B2 leads LPI on the long sort at 25 frames on 5 of 6 seeds (seed 2: 0.429 against 0.505) and meets BS-2 with
+74 frames on the same 5 seeds. Twice the frames do not lift the seeds that stay below the claim (12 bins: seeds 4 and 5 at 0.839 and
+0.031 with 31 frames, 0.771 and 0.004 with 62; 20 bins: seed 1 at 0.613 with 51 frames, 0.753 with 102), so their limit is again the
+phase path that the end phases prescribe, and more frames are not monotone (12 bins, seed 1: 0.912 with 31 frames, 0.876 with 62).
+The tables above follow the tests' design (M16's plan at ``max_step_bins`` 1.25, LPI as the test module's two independent endpoints
+interpolated linearly). The flicker-bounded paper measures the sort with its own aligned assignment and the rearrangement method's own
+LPI sequence (``manuscripts/flicker-bounded-sequences/data/measure.py``, ``measure_c10``): there the sequence meets 0.9 on 6 of 6 seeds at
+74 frames (0.933 to 0.942) and is above LPI and the per-frame GS on every seed. The two designs differ in the assignment and in the LPI
+implementation, so their seed-level numbers differ; the paper's are the published ones.
 
 Equal work (2026-11-14). ``budget.time_s`` is a deadline in every phase: frame 0 (``weighted_gs`` takes the deadline), every
 iteration of every later frame, and the frame loop. A frame cut by the deadline is kept with the iterations it ran.
@@ -98,12 +138,28 @@ DEFAULT_FRAME_ITERATIONS = 10
 DEFAULT_PHASE_VELOCITY_MAX = 0.3
 PEAK_JERK = 15.0 / 8.0       # peak velocity of the minimal-jerk profile in units of the mean velocity: d/dtau (10 t^3 - 15 t^4 + 6 t^5) at 1/2
 CLAIM_STEP_FU = 0.2          # peak step per frame, in Fourier units, at which the lowest moving trap of C10's sort measured 0.9 (docstring)
+DEFAULT_PROFILE = "linear"   # BL-054, 0.02.005 (module docstring, "Time profile")
 
 
 def min_jerk(tau: np.ndarray | float) -> np.ndarray | float:
     """Minimal-jerk time profile ``10 tau^3 - 15 tau^4 + 6 tau^5`` (0 at 0, 1 at 1, zero velocity and acceleration at both)."""
     tau = np.clip(tau, 0.0, 1.0)
     return 10.0 * tau**3 - 15.0 * tau**4 + 6.0 * tau**5
+
+
+def linear(tau: np.ndarray | float) -> np.ndarray | float:
+    """Equal-step time profile ``tau`` (0 at 0, 1 at 1, constant velocity)."""
+    return np.clip(tau, 0.0, 1.0)
+
+
+PROFILES = {"linear": (linear, 1.0), "min-jerk": (min_jerk, PEAK_JERK)}   # name: (h(tau), peak velocity over the mean velocity)
+
+
+def profile_of(name: str):
+    """``(h, peak factor)`` of a named time profile; ``ValueError`` for an unknown name."""
+    if name not in PROFILES:
+        raise ValueError(f"unknown profile {name!r}; use one of {tuple(PROFILES)}")
+    return PROFILES[name]
 
 
 def move_fourier_units(setup: Setup, start: TrapSet, end: TrapSet | None) -> float:
@@ -114,19 +170,20 @@ def move_fourier_units(setup: Setup, start: TrapSet, end: TrapSet | None) -> flo
     return longest / (focal_bin_m(setup) * setup.pad)
 
 
-def peak_step_fu(setup: Setup, start: TrapSet, end: TrapSet | None, frames: int) -> float:
-    """The largest shift between two consecutive frames, in Fourier units: ``PEAK_JERK`` times the mean step of the longest move."""
+def peak_step_fu(setup: Setup, start: TrapSet, end: TrapSet | None, frames: int, profile: str = DEFAULT_PROFILE) -> float:
+    """The largest shift between two consecutive frames, in Fourier units: the profile's peak factor times the mean step of the
+    longest move."""
     if frames < 2:
         raise ValueError("frames must be >= 2")
-    return PEAK_JERK * move_fourier_units(setup, start, end) / (frames - 1)
+    return profile_of(profile)[1] * move_fourier_units(setup, start, end) / (frames - 1)
 
 
 def frames_for_move(setup: Setup, start: TrapSet, end: TrapSet | None, step_fu: float = CLAIM_STEP_FU,
-                    minimum: int = DEFAULT_FRAMES) -> int:
+                    minimum: int = DEFAULT_FRAMES, profile: str = DEFAULT_PROFILE) -> int:
     """The fewest frames (at least ``minimum``) whose peak step per frame is at most ``step_fu`` Fourier units (module docstring)."""
     if not step_fu > 0:
         raise ValueError("step_fu must be positive")
-    need = PEAK_JERK * move_fourier_units(setup, start, end) / step_fu
+    need = profile_of(profile)[1] * move_fourier_units(setup, start, end) / step_fu
     return max(int(minimum), int(math.ceil(need - 1e-9)) + 1)
 
 
@@ -135,7 +192,7 @@ def wrap_pi(x: np.ndarray) -> np.ndarray:
     return -np.mod(-np.asarray(x, dtype=np.float64) + math.pi, 2.0 * math.pi) + math.pi
 
 
-def trajectory(start: TrapSet, end: TrapSet | None, frames: int, profile=min_jerk):
+def trajectory(start: TrapSet, end: TrapSet | None, frames: int, profile=linear):
     """Trap sets at fractional frame positions: returns ``at(s)`` for ``s`` in ``[0, frames - 1]`` (frames - 1 = S)."""
     if frames < 2:
         raise ValueError("frames must be >= 2")
@@ -175,12 +232,13 @@ def transient_min_ratio(setup: Setup, phis: list, at, substeps: int = 10) -> np.
 def run(setup: Setup, target: Target, *, device=None, budget: Budget, rng: Rng, init: np.ndarray | None = None,
         destination: TrapSet | None = None, frames: int = DEFAULT_FRAMES,
         frame_iterations: int = DEFAULT_FRAME_ITERATIONS, end_phases: np.ndarray | None = None,
-        phase_velocity_max: float = DEFAULT_PHASE_VELOCITY_MAX, n_fix: int = 12) -> Result:
+        phase_velocity_max: float = DEFAULT_PHASE_VELOCITY_MAX, n_fix: int = 12, profile: str = DEFAULT_PROFILE) -> Result:
     """The sequence of ``frames`` holograms; ``Result.phi`` is the last frame, ``meta['frames']`` all of them."""
     if target.kind != "traps":
         raise ValueError("B2 supports trap targets only (targets: 'traps'); got a shaped field")
+    h = profile_of(profile)[0]
     start = target.traps
-    at = trajectory(start, destination, frames)
+    at = trajectory(start, destination, frames, profile=h)
     t0 = time.perf_counter()
     deadline = C.deadline_of(budget.time_s)
     a = np.sqrt(start.weight / np.mean(start.weight))
@@ -194,7 +252,7 @@ def run(setup: Setup, target: Target, *, device=None, budget: Budget, rng: Rng, 
     if theta_end.shape != theta0.shape:
         raise ValueError(f"end_phases must have one phase per trap ({len(start)})")
     dtheta = wrap_pi(theta_end - theta0)
-    steps = np.abs(np.diff(np.array([dtheta * float(min_jerk(s / (frames - 1))) for s in range(frames)]), axis=0))
+    steps = np.abs(np.diff(np.array([dtheta * float(h(s / (frames - 1))) for s in range(frames)]), axis=0))
     if steps.size and steps.max() > phase_velocity_max:
         raise ValueError(f"the phase step per frame reaches {steps.max():.3f} rad, above phase_velocity_max "
                          f"{phase_velocity_max}; use more frames or closer end phases")
@@ -206,7 +264,7 @@ def run(setup: Setup, target: Target, *, device=None, budget: Budget, rng: Rng, 
         if C.expired(deadline):
             break
         traps_s = at(float(s))
-        theta = np.exp(1j * (theta0 + dtheta * float(min_jerk(s / (frames - 1)))))
+        theta = np.exp(1j * (theta0 + dtheta * float(h(s / (frames - 1)))))
         for _ in range(frame_iterations):
             if C.expired(deadline):
                 break
@@ -223,4 +281,5 @@ def run(setup: Setup, target: Target, *, device=None, budget: Budget, rng: Rng, 
                        zip(start, destination if destination is not None else start)])
     return Result(phi=phis[-1], history=history, fields=v,
                   meta={"frames": np.array(phis), "transient_ratio": ratio, "moving": moving,
-                        "theta0": theta0, "iterations": work, "frame_iterations": frame_iterations, "n_frames": len(phis)})
+                        "theta0": theta0, "iterations": work, "frame_iterations": frame_iterations, "n_frames": len(phis),
+                        "profile": profile})

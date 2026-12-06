@@ -347,6 +347,12 @@ def spread_cells() -> None:
                 mac(f"{p}CellBy", X.RUN[cprop["method"]] if cprop else "none")
                 mac(f"{p}CellBySigma", X.sig(cprop["rel_std_pct"]["median"]) if cprop else "n/a")
                 mac(f"{p}CellByN", cprop["n_seeds"] if cprop else "n/a")
+    # the title of the paper states these counts ("Two Spread Wins and Two Losses on the Ideal Device and Two Losses on the Benchmark's Device");
+    # a regenerated benchmark that changes any of them must change the title, the abstract and product.json, so it stops here
+    title_counts = {"ideal": (2, 2), "device": (0, 2)}
+    for dev, _, _ in devices:
+        got = (sum(1 for c in record[dev] if c["kind"] == "wins"), sum(1 for c in record[dev] if c["kind"] == "loses"))
+        assert got == title_counts[dev], f"{dev}: {got[0]} wins and {got[1]} losses, but the title states {title_counts[dev][0]} and {title_counts[dev][1]}; re-derive the title"
     (HERE / "fig_numbers.tex").write_text("".join(L), encoding="utf-8", newline="\n")
     T = ["\\begin{tabular}{@{}l r r r r l r r r l@{}}\n\\toprule\n",
          "Geometry & $n$ & $\\sigma$ (\\%) & $e$ & $t$ (s) & Best published method & $n$ & $\\sigma$ (\\%) & $e$ & Record \\\\\n"]

@@ -45,7 +45,7 @@ export const RECORDED: Record<string, RecordedClaim> = {
       /** The ratio of the means on the C08 device (4-bit phase, crosstalk, fill factor and flicker) over the three seeds of the bake's expected ranges (bakeCeightRatioThree). */
       fullDeviceFactor: 2.0,
       /** The benchmark's geometries on the C08 device at 100 iterations that meet both thresholds, of those with both methods (benchOneDevPass, benchOneDevN). */
-      benchPass: 4,
+      benchPass: 3,
       benchGeometries: 6,
     },
   },
@@ -57,8 +57,8 @@ export const RECORDED: Record<string, RecordedClaim> = {
        *  moving trap over its mean, B2 and LPI, and the per-frame GS with phase induction of Kim et al. 2019 at five and at ten iterations per frame.
        *  The acceptance test itself asserts at least 0.9 on its seeds 1 to 3. */
       accSeeds: 6,
-      b2Low: 0.915,
-      b2High: 0.932,
+      b2Low: 0.959,
+      b2High: 0.974,
       lpiLow: 0.551,
       lpiHigh: 0.709,
       kimFiveLow: 0.918,
@@ -67,34 +67,37 @@ export const RECORDED: Record<string, RecordedClaim> = {
       kimTenHigh: 0.966,
       /** The peak step per frame, in Fourier units, of the frames the method names for a move (a bound set on C10's sort). */
       stepLimit: 0.2,
-      /** The peak step per frame of the acceptance task itself, 13 frames for a move of 2 Fourier units. */
-      acceptancePeakStep: 0.31,
+      /** The peak step per frame of the acceptance task itself with equal steps (the default profile since 0.02.005), 13 frames for a move of 2 Fourier units
+       *  (accPeakStep; the minimal-jerk profile gives 0.31). */
+      acceptancePeakStep: 0.17,
       /** The largest phase step between frames of the acceptance task, B2 and the per-frame method at five iterations, in radians (accBStepMax, accKimFiveStepMax). */
-      b2PhaseStep: 0.077,
+      b2PhaseStep: 0.086,
       kimPhaseStep: 0.408,
-      /** Long lattice moves: the medians of two lattices and the seeds that meet 0.9 of the mean. */
-      longMedianA: 0.933,
-      longMedianB: 0.936,
-      longSeedsMet: 6,
+      /** Long lattice moves, at the frames of the step bound (31 and 51): the medians of the two lattices and the seeds of each that meet 0.9 of the mean
+       *  (longAMed, longBMed, longAMet, longBMet). */
+      longMedianA: 0.927,
+      longMedianB: 0.934,
+      longSeedsMetA: 5,
+      longSeedsMetB: 7,
       longSeeds: 8,
-      /** C10's long sort on M16's own plan, six seeds, at the frames of the bound: B2 range and median, the LPI range, the per-frame method at five
-       *  iterations (range), and the seeds that meet the threshold. */
-      c10Frames: 137,
-      c10B2Median: 0.914,
-      c10B2Low: 0.909,
-      c10B2High: 0.917,
-      c10LpiLow: 0.044,
-      c10LpiHigh: 0.738,
-      c10KimFiveLow: 0.922,
-      c10KimFiveHigh: 0.956,
+      /** C10's long sort on M16's own plan, six seeds, at the frames of the bound with equal steps: B2 range and median, the LPI range, the per-frame method at
+       *  five iterations (range), and the seeds that meet the threshold (cTenFrames, cTenMetMin, cTenMetMax, cTenMetMed, cTenLpiMin, cTenLpiMax, cTenKimFiveMin, cTenKimFiveMax). */
+      c10Frames: 74,
+      c10B2Median: 0.94,
+      c10B2Low: 0.933,
+      c10B2High: 0.942,
+      c10LpiLow: 0.043,
+      c10LpiHigh: 0.732,
+      c10KimFiveLow: 0.738,
+      c10KimFiveHigh: 0.922,
       c10SeedsMet: 6,
       c10Seeds: 6,
       /** The equal-frame comparison on C10: at this many frames no method reaches 0.9, B2 is at most c10EqualB2Max, and linear phase interpolation is
-       *  above B2 on c10LpiLeadsEqual of the six seeds. */
+       *  above B2 on c10LpiLeadsEqual of the six seeds (cTenEqual, cTenBEqualMax, cTenLpiLeads). */
       c10EqualFrames: 25,
-      c10EqualB2Max: 0.412,
-      c10LpiLeadsEqual: 4,
-      /** The criterion of the claim. */
+      c10EqualB2Max: 0.748,
+      c10LpiLeadsEqual: 0,
+
       threshold: 0.9,
     },
   },

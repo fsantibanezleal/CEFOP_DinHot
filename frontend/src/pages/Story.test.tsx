@@ -107,7 +107,7 @@ describe('the exit method', () => {
 });
 
 /** A contract path (`params.setup.x`, `history[].y`, `n_seeds`) or a source file in text a reader sees. */
-const READER_PATH = /[a-z]+\.[a-z_]+|\[\]|[a-z]+_[a-z_]+|\.ts/;
+const READER_PATH = /[a-z]+\.[a-z_]+|\[\]|[a-z]+_[a-z_]+|\.ts\b/;
 
 describe('the headlines are computed from the artifacts', () => {
   const c02 = realCase('C02_grid_feedback');
