@@ -613,10 +613,27 @@ def test_view_a_schema_of_the_old_version_is_refused(tmp_path):
     tree = view_tree(tmp_path)
     schema = tree / SCHEMA_REL
     doc = json.loads(schema.read_text(encoding="utf-8"))
-    doc["title"] = doc["title"].replace("2.0.0", "1.0.0")
+    doc["title"] = doc["title"].replace("2.1.0", "2.0.0")
     schema.write_text(json.dumps(doc), encoding="utf-8")
     r = run("check_sdd.py", str(tree))
-    assert r.returncode == 1 and "2.0.0" in r.stdout and "npm ci" in r.stdout, r.stdout
+    assert r.returncode == 1 and "2.1.0" in r.stdout and "npm ci" in r.stdout, r.stdout
+
+
+def test_view_unknown_cause_weights_need_substantive_bilingual_notes(tmp_path):
+    data = example_data()
+    cause = data['pain']['causes'][0]
+    cause['weight'] = None
+    cause['weight_note'] = {
+        'en': 'No causal share has been measured for this source population.',
+        'es': 'No se ha medido una proporción causal para esta población de origen.'}
+    good = view_run(tmp_path / 'good', data)
+    assert good.returncode == 0, good.stdout
+    cause['weight_note']['es'] = 'Unknown'
+    bad = view_run(tmp_path / 'bad', data)
+    assert bad.returncode == 1 and 'weight_note.es' in bad.stdout, bad.stdout
+    del cause['weight_note']
+    absent = view_run(tmp_path / 'absent', data)
+    assert absent.returncode == 1 and 'weight_note' in absent.stdout, absent.stdout
 
 
 @pytest.mark.parametrize("path,value,expected", [

@@ -59,7 +59,7 @@ def fig_theory() -> None:
     pts = [("acceptance, 13 frames", DATA["accept"]["bound"]["peak_step_fu"], DATA["accept_summary"]["13"]["b2"]["transient_min_ratio"]["median"]),
            ("12-bin move", DATA["long"]["moves"]["12"]["peak_step_fu"], float(np.median([r["b2"]["transient_min_ratio"] for r in DATA["long"]["moves"]["12"]["rows"]]))),
            ("20-bin move", DATA["long"]["moves"]["20"]["peak_step_fu"], float(np.median([r["b2"]["transient_min_ratio"] for r in DATA["long"]["moves"]["20"]["rows"]]))),
-           ("sort, 137 frames", DATA["c10"]["peak_step_fu"], float(np.median([r["bound"]["b2"]["transient_min_ratio"] for r in DATA["c10"]["rows"]]))),
+           (f"sort, {DATA['c10']['rows'][0]['bound']['frames']} frames", DATA["c10"]["peak_step_fu"], float(np.median([r["bound"]["b2"]["transient_min_ratio"] for r in DATA["c10"]["rows"]]))),
            ("sort, 25 frames", DATA["c10"]["peak_step_equal"], float(np.median([r["equal"]["b2"]["transient_min_ratio"] for r in DATA["c10"]["rows"]])))]
     marks = ["o", "s", "D", "^", "v"]
     for (lab, x, y), m in zip(pts, marks):
@@ -69,10 +69,24 @@ def fig_theory() -> None:
     ax[0].set_title("(a) closed form and measured medians")
     ax[0].set_ylim(0.2, 1.03)
     ax[0].legend(loc="lower left", frameon=False, fontsize=6.6)
-    L = np.linspace(0.2, 16, 200)
+    L = np.linspace(0.2, 16, 400)
     f0 = DATA["long"]["default_frames"]
-    ax[1].plot(L, np.maximum(f0, np.ceil(15 / 8 * L / claim) + 1), color=COLOR["b2"], lw=1.4, drawstyle="steps-post", label="frames $F(L)$ of the bound")
     used = DATA["figures"]["frames_vs_move"]
+    # peak factor P of the default profile (equal steps), read from the data: peak shift x (frames - 1) / length of the move
+    # (the engine's profile_of(DEFAULT_PROFILE)[1], stored through peak_step_fu and frames_used for every move of the run)
+    peak = [u["peak_step_fu"] * (u["frames_used"] - 1) / u["fourier_units"] for u in used]
+    assert all(abs(p - 1.0) < 1e-9 for p in peak), "the data were not produced with the equal-step default profile"
+    P_DEFAULT = peak[0]
+    P_OPTION = 15 / 8       # minimal-jerk option of the paper (Proposition frames), drawn only as a labelled variant
+
+    def frames_of_bound(length, p):
+        # Eq. frames of the paper and the engine's frames_for_move: max(F0, ceil(P L / claim) + 1), with the engine's tolerance
+        return np.maximum(f0, np.ceil(p * np.asarray(length) / claim - 1e-9) + 1)
+
+    for u in used:   # every frame count used in the experiments sits on the drawn bound of the default profile
+        assert int(frames_of_bound(u["fourier_units"], P_DEFAULT)) == u["frames_used"] == u["frames_bound"], u["move"]
+    ax[1].plot(L, frames_of_bound(L, P_DEFAULT), color=COLOR["b2"], lw=1.4, drawstyle="steps-post", label="frames $F(L)$ of the bound, equal steps")
+    ax[1].plot(L, frames_of_bound(L, P_OPTION), color="#888888", lw=1.0, ls="--", drawstyle="steps-post", label="the same with the minimal-jerk option")
     for u, m in zip(used, marks):
         ax[1].plot([u["fourier_units"]], [u["frames_used"]], m, color="#222222", ms=5.5, mfc="white", mew=1.3, label=f"{u['move'].replace('C10 sort', 'sort of 36 traps')}: {u['frames_used']} frames used")
     ax[1].set_xlabel("length of the longest move, $L$ (Fourier units)")
@@ -119,13 +133,14 @@ def fig_frames() -> None:
         hi = np.array([rows[i]["max"] for i in o])
         ax.errorbar(x + off[m], y, yerr=[y - lo, hi - y], fmt=MARK[m] + LINE[m], color=COLOR[m], ms=5, lw=1.2, capsize=2.5, label=LABEL[m])
     ax.axhline(0.9, color="#888888", ls=":", lw=1)
-    ax.axvline(DATA["accept"]["bound"]["frames_bound"], color="#444444", ls="--", lw=1)
-    ax.text(DATA["accept"]["bound"]["frames_bound"] + 0.3, 0.12, "frames of the bound", fontsize=7.5, rotation=90, va="bottom")
+    fmin = DATA["accept"]["bound"]["frames_bound_minimum"]   # the step criterion without the floor F0 (13 with it)
+    ax.axvline(fmin, color="#444444", ls="--", lw=1)
+    ax.text(fmin - 0.3, 0.03, "step criterion", fontsize=7.5, rotation=90, va="bottom", ha="right")
     ax.set_xlabel("number of frames")
     ax.set_ylabel("transient minimum ratio of the moving traps")
     ax.set_xticks([7, 13, 25])
     ax.set_ylim(0.0, 1.02)
-    ax.legend(loc="lower left", frameon=False)
+    ax.legend(loc="lower right", frameon=False)
     fig.tight_layout()
     save(fig, "fig-frames")
 
@@ -198,9 +213,9 @@ def fig_long() -> None:
     axes[0, 0].legend(loc="lower left", frameon=False, fontsize=6.6)
     fig.tight_layout()
     save(fig, "fig-long")
-    # facts used in the text about panel (d): both per-frame sequences are above the sequence and above linear interpolation on every seed
+    # fact used in the text about panel (d) (0.02.005, equal steps): no method reaches 0.9 on the sort at the equal frames
     rows = panels[3][1]
-    assert all(min(r["kim5"], r["kim10"]) > max(r["b2"], r["lpi"]) for r in rows), "text claim about panel (d) no longer holds"
+    assert all(max(r[m] for m in METHODS) < 0.9 for r in rows), "text claim about panel (d) no longer holds"
 
 
 def fig_seconds() -> None:
@@ -219,7 +234,7 @@ def fig_seconds() -> None:
 def fig_ablation() -> None:
     ab = DATA["figures"]["ablation"]
     names = {"full": "all components", "no_lock": "no trajectory\nlock", "no_opt": "no per-frame\noptimization", "iters_1": "1 iteration\nper frame",
-             "iters_3": "3 iterations\nper frame", "linear": "linear time\nprofile"}
+             "iters_3": "3 iterations\nper frame", "min_jerk": "minimal-jerk\nprofile"}
     fig, ax = plt.subplots(figsize=(7.2, 3.3))
     for i, k in enumerate(names):
         v = np.asarray(ab[k])

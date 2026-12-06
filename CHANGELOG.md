@@ -3,6 +3,48 @@
 All notable changes to this product. Versions are X.XX.XXX (VERSION is the single source); every release is
 tagged.
 
+## [0.02.005], 2026-12-06
+
+The device-aware refinement stops at its fixed point, the flicker-bounded sequence moves the traps by equal steps per hologram by
+default, and the bake, the benchmark and the six publications are regenerated and versioned.
+
+### Changed
+
+- The six publications are new versions on Zenodo, each re-derived from the 0.02.005 data and reviewed by a reader other than the
+  writers: the technical report v0.02.005 (10.5281/zenodo.24889298), device-aware refinement v0.06 (10.5281/zenodo.24889316),
+  flicker-bounded sequences v0.03 (10.5281/zenodo.24889337, retitled: the sequence now wins the transient dip on the acceptance task),
+  efficiency-uniformity continuation v0.03 (10.5281/zenodo.24889366, retitled: two losses on the ideal device), aberration-robust
+  hologram v0.03 (10.5281/zenodo.24889411) and learned warm start v0.04 (10.5281/zenodo.24889418).
+- Template 0.15.015 (with 0.15.014): `scripts/run_notebooks.py` copies `manuscripts/` into its check work tree (NB-092),
+  `scripts/check_manuscript_depth.py` counts the values an abstract prints, the guided-story check starts the shared Pages preview
+  at its mount (WB-021, `frontend/scripts/check_story_mode.mjs`, `tests/browser/story_preview_base.*`), and the bootstrap tests
+  resolve the primary environment through the workflow's resolver (a local run sets `CAOS_VENVS_ROOT`). The shell is pinned at
+  0.26.3; DinHot's Focus shows its App context, so it keeps the default Focus stage.
+- Template 0.15.017 (with 0.15.016) and shell 0.26.4: the content guard fails on a control character in tracked text (RP-033), the
+  notebook guard on a control character hidden by JSON escapes (NB-093), the test session judges artifact mutations against its
+  start (EX-003, `tests/conftest.py`), level 3 notebooks may name known published methods (MT-005), and the executive schema is 2.1.0.
+- The efficiency-uniformity and aberration data scripts write `engine_version` in `b5.json` and `robust.json` (backlog BL-055).
+- The learned warm start's freeze sweep keeps every run's iterations to 1 percent and reports the excess over the freeze index on the
+  runs that converge alone next to the medians that include the capped runs (backlog BL-050, residual L1).
+- The flicker-bounded sequence (B2) moves the traps by equal steps per hologram by default (`profile='linear'`; backlog BL-054); the
+  minimal-jerk profile, the default until 0.02.004, is the option `profile='min-jerk'`. The SLM rearrangement papers step the traps
+  equally per hologram and tie the transient dip to the largest step (Kim et al. 2019; Knottnerus et al. 2025), and the equal-step
+  profile has the smallest largest step at a given frame count (the minimal-jerk one is 15/8 times larger). `frames_for_move` and
+  `peak_step_fu` take the profile; with equal steps case C10's sort needs 74 frames instead of 137 and B2 leads linear phase
+  interpolation at 25 frames on 5 of 6 seeds (the method docstring's tables).
+
+### Fixed
+
+- Control characters a shell had made of backslash sequences, found by the new content guard: `\alpha` in the GAA module's
+  docstring, `\big` and `\frac` in the aberration-robust module's, and the word-boundary `\b` of two frontend test regular expressions
+  (`introduction/technical.test.tsx`, `Story.test.tsx`), which had matched a literal backspace and so tested nothing; a tab after text
+  in `docs/design/measured-resources.md`.
+- The device-aware refinement (B1) stops at the first outer iteration that accepts no conjugate-gradient step when the weight update
+  is off (backlog BL-053): that state is a fixed point, so the returned phase and the accepted work are the same to the bit, and the
+  run no longer repeats one failed line search until its budget ends (on a 2 x 2 test array, 150 evaluations against 998 for 20
+  outer iterations). `meta['stop']` names why the run ended (`no-step`, `iterations` or `deadline`). With the weight update on the
+  target moves, so the loop runs as before.
+
 ## [0.02.004], 2026-11-20
 
 The benchmark compares the methods at equal wall clock, the first proposed method is what its measurements support, and the

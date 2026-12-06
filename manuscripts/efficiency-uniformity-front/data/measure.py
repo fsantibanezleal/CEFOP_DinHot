@@ -862,6 +862,7 @@ def main() -> int:
                             "task": "10 x 10 square lattice, 8 bins apart, 256 x 256 pixels padded 2, Gaussian beam, 850 nm",
                             "workers": a.workers}
         data.setdefault("meta", {})
+        data["meta"]["engine_version"] = (ROOT / "VERSION").read_text(encoding="utf-8").strip()   # the engine of the run that wrote (BL-055)
         t_all = time.perf_counter()
         if "main" in parts:
             res = run_jobs([("main", s, None) for s in seeds], a.workers)

@@ -74,7 +74,7 @@ describe('the Spanish text', () => {
   const source = readFileSync(new URL('./technical.tsx', import.meta.url), 'utf8') + readFileSync(new URL('./figure.tsx', import.meta.url), 'utf8');
   it('is written as Spanish, with its accents', () => {
     for (const w of ['Holograma', 'Convergencia', 'Dinámica', 'física', 'matemática', 'Aberraciones', 'óptica', 'Introducción']) expect(source).toContain(w);
-    expect(source).not.toMatch(/(Dinamica|fisica|matematica|optica|Introduccion|Metodologia|informacion|ubicacion)/);
+    expect(source).not.toMatch(/\b(Dinamica|fisica|matematica|optica|Introduccion|Metodologia|informacion|ubicacion)\b/);
   });
 });
 

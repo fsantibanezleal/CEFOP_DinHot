@@ -63,11 +63,25 @@ def test_adversarial_a_level_3_notebook_that_names_no_method_is_found(tmp_path):
     assert finds(root, "notebooks/en/" + LEVEL3, "caos.methods", "level 3")
 
 
-def test_a_method_that_is_not_a_sota_row_of_the_ladder_is_found(tmp_path):
-    root = covered_repo(tmp_path, ["M-2", "M-3", "M-1"])
-    assert finds(root, LEVEL3, "M-1", "not a sota method")
-    root2 = covered_repo(tmp_path / "x", ["M-2", "M-3", "M-9"])
-    assert finds(root2, LEVEL3, "M-9", "not a sota method")
+def test_published_classical_comparison_is_valid_without_relabeling(tmp_path):
+    # MT-005: known established methods are valid comparison identities.
+    assert CHECK.form_findings(covered_repo(tmp_path, ["M-2", "M-3", "M-1"])) == []
+
+
+def test_classical_comparison_cannot_discharge_missing_current_methods(tmp_path):
+    root = covered_repo(tmp_path, ["M-1"])
+    assert finds(root, "notebooks/en", "M-2", "no level 3 notebook")
+    assert finds(root, "notebooks/es", "M-3", "no level 3 notebook")
+
+
+def test_unknown_or_proposed_method_is_found(tmp_path):
+    root = covered_repo(tmp_path, ["M-2", "M-3", "M-9"])
+    assert finds(root, LEVEL3, "M-9", "not a published method")
+    ladder = LADDER_NB + "| BS-1 | beyond | proposed estimator | a frozen comparison | `x` |\n"
+    root2 = with_ladder(make_repo(tmp_path / "proposed"), ladder)
+    for lang in ("en", "es"):
+        set_methods(root2, lang, LEVEL3, ["M-2", "M-3", "BS-1"])
+    assert finds(root2, LEVEL3, "BS-1", "not a published method")
 
 
 def test_methods_on_a_notebook_that_is_not_level_3_is_found(tmp_path):
@@ -88,8 +102,10 @@ def test_adversarial_the_two_languages_name_the_same_methods(tmp_path):
     assert finds(root, "notebooks/es/" + LEVEL3, "mirror", "caos.methods differs")
 
 
-def test_a_ladder_without_sota_rows_needs_no_level_3_names(tmp_path):
+def test_published_comparisons_with_only_established_ladder_rows_are_valid(tmp_path):
     root = with_ladder(make_repo(tmp_path / "repo"), LADDER_NB.replace("sota", "classical"))
+    for lang in ("en", "es"):
+        set_methods(root, lang, LEVEL3, ["M-1", "M-2", "M-3"])
     assert CHECK.form_findings(root) == []
 
 

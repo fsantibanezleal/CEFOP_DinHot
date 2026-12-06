@@ -18,7 +18,8 @@ as a local release gate (ADR-0074). It fails, naming the file and the rule, on
   notebook covers in each language, or a notebook claiming one the SDD does not list;
 - **the method tiers** (template 0.13.000; CAOS_MANAGE ``conventions/method-tiers-and-manuscripts.md``): a method of tier ``sota`` in
   the SDD's ``## Method ladder`` table (``| id | tier | method | acceptance criterion | gate |``) that no level 3 notebook names in
-  ``caos.methods``, in each language; a level 3 notebook that names none, or a method that is no ``sota`` row; ``caos.methods`` on
+  ``caos.methods``, in each language; a level 3 notebook that names none, or an unknown/proposed method rather than a known
+  published ``classical`` or ``sota`` row; ``caos.methods`` on
   another level. A tree whose SDD has no readable ladder is left to ``scripts/check_sdd.py``, which owns that table;
 - **anatomy**: the second-level sections of the tree's language, in order, as the level requires (from template 0.14.000 the
   sections of levels 3 and 4 are ``Comparison`` and ``Evidence``: the tier names never title a notebook); a first cell that is not
@@ -93,7 +94,7 @@ NO_LEVEL_3 = {"en": "No level 3:", "es": "Sin nivel 3:"}
 MIN_REASON_WORDS = 4
 NOTEBOOK_KEYS = {"kernelspec", "language_info", "caos"}
 CAOS_KEYS = ("language", "topic", "level", "title", "packages", "data", "sources", "beyond")
-OPTIONAL_KEYS = ("methods",)  # level 3 only: the ids of the SDD's sota methods the notebook runs
+OPTIONAL_KEYS = ("methods",)  # level 3 only: known published method ids actually run in the comparison
 LADDER_SECTION = "Method ladder"
 LADDER_HEAD = ["id", "tier", "method", "acceptance criterion", "gate"]
 RULE = "CAOS_MANAGE conventions/method-tiers-and-manuscripts.md"
@@ -554,6 +555,12 @@ def check_notebook(root: Path, lang: str, topic: str, name: str, nb: dict, pins:
         findings.append(f"{rel}: size: {size} bytes is above the {MAX_NOTEBOOK_BYTES} byte limit of a notebook")
     meta = nb["metadata"]
     cells = nb["cells"]
+    # Inspect decoded cell sources: JSON escapes can hide LaTeX-corrupting C0 bytes.
+    for index, cell in enumerate(cells, 1):
+        controls = sorted({ord(char) for char in text_of(cell["source"])
+                           if (ord(char) < 32 and char not in "\t\n\r") or ord(char) == 127})
+        for codepoint in controls:
+            findings.append(f"{rel}: source: cell {index} contains disallowed decoded control U+{codepoint:04X}")
     # ---- metadata
     extra = sorted(set(meta) - NOTEBOOK_KEYS)
     if extra:
@@ -642,13 +649,13 @@ def check_notebook(root: Path, lang: str, topic: str, name: str, nb: dict, pins:
         else:
             if methods and level != 3:
                 findings.append(f"{rel}: metadata: caos.methods lists methods but this is a level {level} notebook: "
-                                "only a level 3 notebook names the sota methods it runs")
-            if level == 3 and not methods and any(t == "sota" for t in (ladder or {}).values()):
-                findings.append(f"{rel}: metadata: a level 3 notebook lists the sota methods of the SDD's Method ladder it runs "
+                                "only a level 3 notebook names the published methods it runs")
+            if level == 3 and not methods and ladder:
+                findings.append(f"{rel}: metadata: a level 3 notebook lists the published methods of the SDD's Method ladder it runs "
                                 f"in caos.methods ({RULE})")
             for m in methods:
-                if ladder is not None and ladder.get(m) != "sota":
-                    findings.append(f"{rel}: metadata: {m!r} is not a sota method of the SDD's Method ladder (tier sota)")
+                if ladder is not None and ladder.get(m) not in {"classical", "sota"}:
+                    findings.append(f"{rel}: metadata: {m!r} is not a published method of the SDD's Method ladder (classical or sota)")
     # ---- anatomy
     if not cells or cells[0]["cell_type"] != "markdown":
         findings.append(f"{rel}: anatomy: the first cell is not a markdown cell (title, level, prerequisites, reading time)")

@@ -20,10 +20,10 @@ const page = (node: React.ReactNode) =>
 const escaped = (s: string) => s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 
 describe('the Introduction', () => {
-  it('the Introduction opens on the executive view rendered from content/executive.json at schema 2.0.0', () => {
+  it('the Introduction opens on the executive view rendered from content/executive.json at schema 2.1.0', () => {
     const html = page(<Introduction />);
     expect(html).toContain('data-executive-view');
-    expect(html).toContain('data-executive-schema="2.0.0"');
+    expect(html).toContain('data-executive-schema="2.1.0"');
     expect(html).toContain('data-executive-valid="true"');
     // the executive tab is the first and the selected one; the technical view is the second and is not rendered while closed
     const tabs = [...html.matchAll(/<button[^>]*role="tab"[^>]*aria-selected="(true|false)"[^>]*>([^<]*)</g)].map((m) => [m[1], m[2]]);

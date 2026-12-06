@@ -39,10 +39,12 @@
 \newcommand{\stepRatioTen}{\fpeval{round(\accKimTenStepMax/\accBStepMax,1)}}
 \newcommand{\stepRatioLpi}{\fpeval{round(\accLpiStepMax/\accBStepMax,1)}}
 \newcommand{\sigmaRatio}{\fpeval{round(\accKimFiveSigmaMed/\accBSigmaMed,1)}}
-\newcommand{\dipGap}{\fpeval{round(\accKimFiveTransMean-\accBTransMean,3)}}
+\newcommand{\dipGap}{\fpeval{round(\accBTransMean-\accKimFiveTransMean,3)}}
 \newcommand{\secRatio}{\fpeval{round(\accBSecMean/\accKimFiveSecMean,1)}}
+\newcommand{\secRatioMed}{\fpeval{round(\accBSecMed/\accKimFiveSecMed,1)}}
 \newcommand{\lockStepRatio}{\fpeval{round(\ablTNoLockStep/\ablTFullStep,1)}}
-\newcommand{\linearGap}{\fpeval{round(\ablTLinearMean-\accKimFiveTransMean,3)}}
+\newcommand{\profileGap}{\fpeval{round(\accBTransMean-\ablTMinJerkMean,3)}}
+\newcommand{\jerkPeakStep}{\fpeval{round(15/8*\accFu/(\parFrames-1),2)}}
 % Design constants of the simulated setup (data/measure.py, make_setup): not results.
 \newcommand{\setupLambda}{850}
 \newcommand{\setupFocal}{250}
@@ -55,9 +57,9 @@
 % Page-1 header block (conventions/manuscript-header-standard.md). The four document macros are set by the
 % publishing tool when the version DOI is reserved.
 \newcommand{\doctype}{Preprint}
-\newcommand{\docversion}{v0.02}
-\newcommand{\docdate}{2026-11-20}
-\newcommand{\versiondoi}{10.5281/zenodo.24385662}
+\newcommand{\docversion}{v0.03}
+\newcommand{\docdate}{6 December 2026}
+\newcommand{\versiondoi}{10.5281/zenodo.24889337}
 \newcommand{\conceptdoi}{10.5281/zenodo.24267369}
 \newcommand{\docrepo}{github.com/fsantibanezleal/CEFOP\_DinHot}
 \newcommand{\headerblock}{%
@@ -74,7 +76,7 @@ Not peer reviewed. Source code, data and computational records: \href{https://\d
 
 \begin{document}
 
-\title{Flicker-Bounded Phase-Continuous Hologram Sequences for Moving Optical Traps: Smaller Phase Steps than Per-Frame Gerchberg-Saxton, a Higher Transient Minimum with a Linear Time Profile on the Short Move and a Lower One with the Minimal-Jerk Profile}
+\title{Flicker-Bounded Phase-Continuous Hologram Sequences for Moving Optical Traps: Smaller Phase Steps and a Higher Transient Minimum on the Acceptance Task than Per-Frame Gerchberg-Saxton and Linear Phase Interpolation in a Simulated Blend Model of the Display, Tied with the Per-Frame Method on Long Lattice Moves}
 \author{Felipe Santib\'a\~nez-Leal~\orcidlink{0000-0002-0150-3246}\\
 \small CAOS open-research programme, Santiago, Chile\\
 \small \texttt{fsantibanez@gmail.com}}
@@ -84,7 +86,7 @@ Not peer reviewed. Source code, data and computational records: \href{https://\d
 \headerblock
 
 \begin{abstract}
-Atoms in optical tweezer arrays are rearranged by moving the traps with a sequence of holograms on a spatial light modulator. Published sequences either compute every frame by Gerchberg--Saxton iterations started from the previous frame's phase (phase induction), or interpolate the trap phases linearly between two endpoint holograms. We propose a flicker-bounded phase-continuous sequence: every frame is a weighted Gerchberg--Saxton step whose trap phases are locked to a smooth prescribed trajectory, and a frame-count equation bounds the shift of the pattern between frames. On a $4\times4$ lattice with eight traps moved over \parFrames{} frames and \nSeedsTwo{} seeds, the lowest transient intensity of a moving trap is \accBTransMean{} of its mean with the default minimal-jerk time profile, against \accLpiTransMean{} for linear phase interpolation and \accKimFiveTransMean{} for the per-frame sequence with phase induction, which the benchmark rule reads as better on the dip. With the linear profile that the baselines use, a comparison added after the results and run on this move only, the sequence reaches \ablTLinearMean{} and the rule reads it as better than every baseline. Its largest phase step stays below that of the per-frame sequence in both profiles (\accBStepMax{} against \accKimFiveStepMax{} rad at the default profile). On a sort of 36 traps the per-frame sequence is higher on every seed, and on long lattice moves with the frames of the bound the default sequence reaches 0.9 on \longAMet{} of \longSeeds{} seeds and the per-frame sequence on all. All results are simulated on a scalar model.
+Atoms in optical tweezer arrays are rearranged by a sequence of holograms on a spatial light modulator. Published sequences compute every frame by Gerchberg--Saxton iterations started from the previous frame's phase (phase induction) or interpolate the trap phases linearly between two endpoint holograms. We propose a flicker-bounded phase-continuous sequence: every frame is a weighted Gerchberg--Saxton step whose trap phases are locked to a prescribed trajectory, the traps move by equal steps per hologram, and a frame-count equation bounds the shift between frames. On a $4\times4$ lattice with eight traps moved over \parFrames{} frames and \nSeedsTwo{} seeds, the lowest transient intensity of a moving trap in a blend model of the display is \accBTransMean{} of its mean, against \accKimFiveTransMean{} and \accKimTenTransMean{} for per-frame Gerchberg--Saxton with phase induction at \parKimIters{} and \parFrameIters{} iterations per frame and \accLpiTransMean{} for linear phase interpolation; the benchmark rule reads the sequence as better than all three (default chosen after the minimal-jerk measurement). Its largest phase step is \accBStepMax{} rad against \accKimFiveStepMax{} rad for the per-frame sequence. On a sort of \cTenTraps{} traps it is read as better than all three and reaches $0.9$ on \cTenMet{} of \cTenSeeds{} seeds; on long lattice moves it is better than linear phase interpolation and tied with the per-frame sequence, reaching $0.9$ on \longAMet{} and \longBMet{} of \longSeeds{} seeds. With the minimal-jerk profile the minimum is \ablTMinJerkMean{}. All results are simulated on a scalar model, not calibrated against a display, and the step bound is a calibration.
 \end{abstract}
 
 \noindent\textbf{Keywords:} holographic optical tweezers, atom rearrangement, Gerchberg--Saxton algorithm, phase continuity, linear phase interpolation, spatial light modulator.

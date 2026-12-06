@@ -37,5 +37,5 @@ standard library only).
 | `check_deploy_place.py` | one deploy place, and only its files; plain `pages`/`vps` targets and structured static-plus-service VPS records are supported |
 | `check_live.py` | after a deploy, the live site is this build (run by the deploy workflow) |
 | `check_base_integrity.py` | no real `.env`, venv, native or heavy binary, raw data or machine path is tracked; a model file (`.pt`, `.pth`, `.onnx`) passes only when a catalog row's `documents` names it, at most 5 MB each and 50 MB together |
-| `check_content_standards.py` | no em-dash and no emoji in tracked content (ADR-0067); a pinned third-party notice listed with its digest in `.content_standards_allow` is skipped while the digest matches |
+| `check_content_standards.py` | no em-dash, no emoji and no control character (a vertical tab, form feed, backspace, bell, or a tab after text: the slip of a shell-escaped LaTeX command) in tracked content (ADR-0067); a pinned third-party notice listed with its digest in `.content_standards_allow` is skipped while the digest matches |
 | `check_ci_budget.py` | CI runs cheap checks only, on the trunks (ADR-0074) |

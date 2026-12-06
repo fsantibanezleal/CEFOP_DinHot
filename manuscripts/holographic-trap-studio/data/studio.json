@@ -1,5 +1,5 @@
 {
- "product_version": "0.02.004",
+ "product_version": "0.02.005",
  "ladder": [
   {
    "id": "M01",
@@ -138,14 +138,14 @@
    "id": "B1",
    "tier": "beyond",
    "method": "Device-aware conjugate-gradient refinement",
-   "criterion": "on the crosstalk device, relative standard deviation at least two times below M07, efficiency at most 10 percent lower; measured in the 0.02.004 device-aware paper (10x10 task, simulated, five seeds, the weight update off as the default now is): a geometric mean of 201.3 times (95 percent interval 132.9 to 304.9) at 0.999 of the efficiency on the crosstalk device, 23.5 times (18.6 to 29.6) at 0.997 on the 4-bit device with crosstalk, fill factor and flicker, and 2.0 times on the full C08 device (the bake, three seeds: 1.906, 1.997 and 2.228); against the closest published method the result is negative: the normalized-error loss of Schroff et al. 2023 through the same warm start, device model and conjugate gradient gives 159.9 times (107 to 239.1) at 0.999 on the crosstalk device and 26.1 times (20.2 to 33.9) at 0.997 on the 4-bit device, with overlapping intervals, so the method's own elements (the efficiency-level loss, the weight update, the best-iterate safeguard) add nothing measurable over it, and the weight update, off by default since 0.02.004, raises the spread 7 times on the crosstalk device (24.4 times, 17.5 to 34.1, against 201.3); the gain belongs to the device model in the loop (without it the factor is 1.0); in the benchmark, on the C08 device at 100 iterations with the default parameters, B1 meets both thresholds on 4 of 6 geometries (G2 ring of 36 traps 2.04 times, G3 random 100 traps 4.82, G6a 2.15, G6b 2.08; median factor 2.06 from 1.05 to 4.82 at a median efficiency ratio of 0.969) and not on G1 square 10 x 10 (1.90) or G4 quasi-periodic 119 (1.05); B1's cells hold 2 seeds; a hologram takes 34 s on the crosstalk device (59 s on the 4-bit device)",
+   "criterion": "on the crosstalk device, relative standard deviation at least two times below M07, efficiency at most 10 percent lower; measured in the 0.02.004 device-aware paper (10x10 task, simulated, five seeds, the weight update off as the default now is): a geometric mean of 201.3 times (95 percent interval 132.9 to 304.9) at 0.999 of the efficiency on the crosstalk device, 23.5 times (18.6 to 29.6) at 0.997 on the 4-bit device with crosstalk, fill factor and flicker, and 2.0 times on the full C08 device (the bake, three seeds: 1.906, 1.997 and 2.228); against the closest published method the result is negative: the normalized-error loss of Schroff et al. 2023 through the same warm start, device model and conjugate gradient gives 159.9 times (107 to 239.1) at 0.999 on the crosstalk device and 26.1 times (20.2 to 33.9) at 0.997 on the 4-bit device, with overlapping intervals, so the method's own elements (the efficiency-level loss, the weight update, the best-iterate safeguard) add nothing measurable over it, and the weight update, off by default since 0.02.004, raises the spread 7 times on the crosstalk device (24.4 times, 17.5 to 34.1, against 201.3); the gain belongs to the device model in the loop (without it the factor is 1.0); in the 0.02.005 benchmark, on the C08 device at 100 iterations with the default parameters, B1 meets both thresholds on 3 of 6 geometries (G3 random 100 traps 4.87 times, G6a 2.14, G6b 2.07; median factor 2.00 from 1.30 to 4.87 at a median efficiency ratio of 0.970) and not on G1 square 10 x 10 (1.94), G2 ring of 36 traps (1.91) or G4 quasi-periodic 119 (1.30); B1's cells hold 2 to 4 seeds; the outer loop stops at its fixed point (an outer iteration with no accepted step, the weight update off), so the time no longer grows with the outer budget; a hologram takes 35 s on the crosstalk device (54 s on the 4-bit device)",
    "gate": "tests/methods/beyond/test_b1_device_wgs.py"
   },
   {
    "id": "B2",
    "tier": "beyond",
    "method": "Flicker-bounded phase-continuous sequence",
-   "criterion": "minimum transient intensity of a moving trap at least 0.9 of its mean, against LPI on the same assignment and against the per-frame GS with phase induction of Kim et al. 2019: on the acceptance task (13 frames, 0.31 Fourier units per frame, the six seeds of the 0.02.004 flicker-bounded paper) B2 holds 0.915 to 0.932 (median 0.923) against LPI 0.551 to 0.709, so the criterion holds against LPI, and the per-frame GS reaches 0.918 to 0.965 at five iterations per frame and 0.880 to 0.966 at ten, so against it the result is a trade and not an improvement: B2's largest phase step between frames is smaller (0.077 rad against 0.408 rad) and its per-frame spread lower, the per-frame method keeps the higher transient minimum, and the gate test asserts at least 0.9 on its seeds 1 to 3 (0.916, 0.920 and 0.926 against LPI 0.709, 0.614 and 0.551); with the frames that keep the peak step per frame at most 0.2 Fourier units (a bound set on C10's sort) long lattice moves reach medians of 0.933 and 0.936, 6 of 8 seeds each, and B2 is above LPI on 7 of 8 seeds of each (above the per-frame GS at five iterations on 2 and on 1 of 8); on C10's sort of 16 movers (six seeds of the paper) B2 needs the end phases and 137 frames to reach 0.909 to 0.917 (median 0.914) on 6 of 6 seeds, against LPI 0.044 to 0.738 and the per-frame GS 0.922 to 0.956 at five iterations (B2 above it on 0 of 6), and at 25 frames no method reaches 0.9: B2 is at most 0.412, LPI is above B2 on 4 of 6 seeds and both per-frame sequences are above both of them; the model is DinHot's own and is not calibrated against a measured display",
+   "criterion": "minimum transient intensity of a moving trap at least 0.9 of its mean, against LPI on the same assignment and against the per-frame GS with phase induction of Kim et al. 2019, with the equal-step time profile that is the default since 0.02.005 (minimal jerk, the default until 0.02.004, is an option): on the acceptance task (13 frames, a peak step of 0.17 Fourier units per frame, the six seeds of the 0.02.005 flicker-bounded paper) B2 holds 0.959 to 0.974 (median 0.968) against LPI 0.551 to 0.709 and the per-frame GS 0.918 to 0.965 at five iterations per frame and 0.880 to 0.966 at ten, read as a win against all three by the benchmark's rule, with a largest phase step between frames of 0.086 rad against 0.408 rad; the gate test asserts at least 0.9 on its seeds 1 to 3 (0.960, 0.966 and 0.970); with the frames that keep the peak step per frame at most 0.2 Fourier units long lattice moves of 6 and 10 Fourier units (31 and 51 frames) reach medians of 0.927 and 0.934, 5 and 7 of 8 seeds, B2 above LPI on 7 of 8 seeds of each and above the per-frame GS at five iterations on 2 and 3 of 8 (a tie by the rule); on C10's sort of 16 movers (six seeds of the paper) B2 needs the end phases and 74 frames to reach 0.933 to 0.942 (median 0.940) on 6 of 6 seeds, against LPI 0.043 to 0.732 and the per-frame GS 0.738 to 0.922 at five iterations and 0.624 to 0.898 at ten (B2 above both on 6 of 6, a win against all three), and at 25 frames no method reaches 0.9 (B2 at most 0.748, LPI above B2 on 0 of 6); with the minimal-jerk profile of 0.02.004 B2 held 0.915 to 0.932 on the acceptance task, a trade against the per-frame GS; the model is DinHot's own and is not calibrated against a measured display",
    "gate": "tests/methods/beyond/test_b2_flicker_bounded.py"
   },
   {
@@ -166,7 +166,7 @@
    "id": "B5",
    "tier": "beyond",
    "method": "Efficiency-uniformity continuation",
-   "criterion": "hypervolume at least that of the M04, M05, M09 and M06 points on the 10x10 task (measured, 0.02.004, eight seeds of the continuation's paper: the headline is the union of the five published points, those four and the phase-fixed WGS, M07: 0.8223 for the continuation against 0.8104, a paired difference of 0.0119 with a 95 percent interval of 0.0097 to 0.0141, positive on 8 of 8 seeds; the union of the four points of the criterion gives 0.8071 and a difference of 0.0152 (0.0125 to 0.0179), 8 of 8); the gain is small and shrinks at a stricter reference point: at the efficiency floors (0.5, 0) and (0.7, 0) the difference is 0.0117 and 0.0113, 97.9 and 95.2 percent of the headline, and at the uniformity floors (0, 0.9) and (0, 0.95) it is 0.0015 (0.0008 to 0.0022) and 0.0011 (0.0005 to 0.0018), 12.4 and 9.6 percent of it (31.3 and 29.1 percent against the four points), because the area the curve adds lies where the uniformity is far below one; in the benchmark (0.02.004 run, 20 seeds) the stored continuation curve (B5's converged run of the first seed) reaches that hypervolume on 3 of the 7 geometries with a curve against the medians at 100 iterations on the ideal device, losing on G1 (0.836 against 0.839), G4 (0.771 against 0.772), G6a (0.791 against 0.813) and G6b (0.725 against 0.748), by at most 0.023, and on 5 of 7 against those at 30 iterations",
+   "criterion": "hypervolume at least that of the M04, M05, M09 and M06 points on the 10x10 task (measured, 0.02.004, eight seeds of the continuation's paper: the headline is the union of the five published points, those four and the phase-fixed WGS, M07: 0.8223 for the continuation against 0.8104, a paired difference of 0.0119 with a 95 percent interval of 0.0097 to 0.0141, positive on 8 of 8 seeds; the union of the four points of the criterion gives 0.8071 and a difference of 0.0152 (0.0125 to 0.0179), 8 of 8); the gain is small and shrinks at a stricter reference point: at the efficiency floors (0.5, 0) and (0.7, 0) the difference is 0.0117 and 0.0113, 97.9 and 95.2 percent of the headline, and at the uniformity floors (0, 0.9) and (0, 0.95) it is 0.0015 (0.0008 to 0.0022) and 0.0011 (0.0005 to 0.0018), 12.4 and 9.6 percent of it (31.3 and 29.1 percent against the four points), because the area the curve adds lies where the uniformity is far below one; in the benchmark (0.02.005 run, 20 seeds) the stored continuation curve (B5's converged run of the first seed) reaches that hypervolume on 3 of the 7 geometries with a curve against the medians at 100 iterations on the ideal device, losing on G1 (0.837 against 0.839), G4 (0.771 against 0.772), G6a (0.791 against 0.812) and G6b (0.725 against 0.748), by at most 0.023, and on 5 of 7 against those at 30 iterations",
    "gate": "tests/methods/beyond/test_b5_pareto.py"
   }
  ],
@@ -251,7 +251,7 @@
      "uniformity": 0.999965,
      "rel_std_pct": 0.00233,
      "iterations": 30,
-     "lane": "live"
+     "lane": "baked"
     },
     "M07": {
      "efficiency": 0.816826,
@@ -312,7 +312,7 @@
    },
    "reference_method": "M06",
    "best_method": "B5",
-   "lane": "live",
+   "lane": "precompute",
    "trace_bytes": 183532,
    "seed": 20261028,
    "feedback": [
@@ -418,14 +418,14 @@
      "uniformity": 0.488107,
      "rel_std_pct": 19.482806,
      "iterations": 30,
-     "lane": "baked"
+     "lane": "live"
     },
     "M05": {
      "efficiency": 0.817815,
      "uniformity": 0.741704,
      "rel_std_pct": 11.932589,
      "iterations": 30,
-     "lane": "baked"
+     "lane": "live"
     },
     "M06": {
      "efficiency": 0.805825,
@@ -659,7 +659,7 @@
      "uniformity": 0.454922,
      "rel_std_pct": 18.682756,
      "iterations": 30,
-     "lane": "live"
+     "lane": "baked"
     },
     "M06": {
      "efficiency": 0.806281,
@@ -1258,7 +1258,7 @@
    "reference_method": "B1",
    "best_method": "B1",
    "lane": "precompute",
-   "trace_bytes": 62749,
+   "trace_bytes": 60753,
    "seed": 20261028,
    "feedback": null,
    "dynamics": null
@@ -1588,14 +1588,14 @@
      "uniformity": 0.642473,
      "rel_std_pct": 11.16774,
      "iterations": 30,
-     "lane": "baked"
+     "lane": "live"
     },
     "M06": {
      "efficiency": 0.735956,
      "uniformity": 0.973611,
      "rel_std_pct": 0.739155,
      "iterations": 30,
-     "lane": "live"
+     "lane": "baked"
     },
     "M07": {
      "efficiency": 0.722975,
@@ -1761,7 +1761,7 @@
  ],
  "benchmark": {
   "schema": "dinhot.benchmark/v1",
-  "engine_version": "0.02.004",
+  "engine_version": "0.02.005",
   "grids": [
    128,
    256
@@ -1950,16 +1950,16 @@
     "result": "proposed",
     "reason": "the rule holds",
     "published": {
-     "method": "M09",
-     "sigma": 0.708593,
-     "eff": 0.665859,
-     "n_seeds": 5
+     "method": "M07",
+     "sigma": 0.244576,
+     "eff": 0.81333,
+     "n_seeds": 20
     },
     "proposed": {
-     "method": "B5",
-     "sigma": 1.3e-05,
-     "eff": 0.813891,
-     "n_seeds": 11
+     "method": "B1",
+     "sigma": 2e-06,
+     "eff": 0.812948,
+     "n_seeds": 20
     }
    },
    "G1/device": {
@@ -1967,14 +1967,14 @@
     "reason": "the rule holds",
     "published": {
      "method": "M09",
-     "sigma": 23.416165,
-     "eff": 0.482316,
+     "sigma": 23.385655,
+     "eff": 0.482428,
      "n_seeds": 5
     },
     "proposed": {
      "method": "B1",
      "sigma": 20.601806,
-     "eff": 0.585415,
+     "eff": 0.58469,
      "n_seeds": 5
     }
    },
@@ -1984,14 +1984,14 @@
     "published": {
      "method": "M07",
      "sigma": 0.0,
-     "eff": 0.693249,
+     "eff": 0.693251,
      "n_seeds": 20
     },
     "proposed": {
      "method": "B1",
      "sigma": 0.0,
-     "eff": 0.692773,
-     "n_seeds": 12
+     "eff": 0.693251,
+     "n_seeds": 20
     }
    },
    "G2/device": {
@@ -2005,8 +2005,8 @@
     },
     "proposed": {
      "method": "B1",
-     "sigma": 8.116129,
-     "eff": 0.463319,
+     "sigma": 8.266997,
+     "eff": 0.464141,
      "n_seeds": 5
     }
    },
@@ -2022,8 +2022,8 @@
     "proposed": {
      "method": "B1",
      "sigma": 0.0,
-     "eff": 0.69536,
-     "n_seeds": 9
+     "eff": 0.696832,
+     "n_seeds": 20
     }
    },
    "G3/device": {
@@ -2031,14 +2031,14 @@
     "reason": "the rule holds",
     "published": {
      "method": "M09",
-     "sigma": 20.426615,
+     "sigma": 20.441265,
      "eff": 0.387593,
      "n_seeds": 5
     },
     "proposed": {
      "method": "B1",
-     "sigma": 8.91704,
-     "eff": 0.412245,
+     "sigma": 9.592782,
+     "eff": 0.412472,
      "n_seeds": 5
     }
    },
@@ -2047,15 +2047,15 @@
     "reason": "the interquartile ranges overlap",
     "published": {
      "method": "M07",
-     "sigma": 0.011258,
-     "eff": 0.751429,
+     "sigma": 0.011152,
+     "eff": 0.751444,
      "n_seeds": 20
     },
     "proposed": {
      "method": "B1",
      "sigma": 0.0,
-     "eff": 0.751098,
-     "n_seeds": 8
+     "eff": 0.751431,
+     "n_seeds": 20
     }
    },
    "G4/device": {
@@ -2068,10 +2068,10 @@
      "n_seeds": 20
     },
     "proposed": {
-     "method": "B4",
-     "sigma": 84.708697,
-     "eff": 0.501898,
-     "n_seeds": 9
+     "method": "B1",
+     "sigma": 65.43031,
+     "eff": 0.493385,
+     "n_seeds": 5
     }
    },
    "G5/ideal": {
@@ -2079,30 +2079,30 @@
     "reason": "the rule holds",
     "published": {
      "method": "M06",
-     "sigma": 0.11622,
-     "eff": 0.896309,
+     "sigma": 0.040755,
+     "eff": 0.896315,
      "n_seeds": 20
     },
     "proposed": {
      "method": "B5",
      "sigma": 0.0,
-     "eff": 0.862644,
-     "n_seeds": 12
+     "eff": 0.862146,
+     "n_seeds": 13
     }
    },
    "G6a/ideal": {
-    "result": "tie",
-    "reason": "the interquartile ranges overlap",
+    "result": "published",
+    "reason": "the rule holds",
     "published": {
-     "method": "M07",
-     "sigma": 2.486853,
-     "eff": 0.793612,
-     "n_seeds": 6
+     "method": "M12",
+     "sigma": 3.05547,
+     "eff": 0.79696,
+     "n_seeds": 7
     },
     "proposed": {
      "method": "B5",
-     "sigma": 4.438592,
-     "eff": 0.789872,
+     "sigma": 3.478104,
+     "eff": 0.793285,
      "n_seeds": 5
     }
    },
@@ -2110,15 +2110,15 @@
     "result": "tie",
     "reason": "the interquartile ranges overlap",
     "published": {
-     "method": "M06",
-     "sigma": 29.959465,
-     "eff": 0.517667,
+     "method": "M07",
+     "sigma": 30.137812,
+     "eff": 0.520213,
      "n_seeds": 5
     },
     "proposed": {
      "method": "B1",
-     "sigma": 29.894286,
-     "eff": 0.520585,
+     "sigma": 30.140094,
+     "eff": 0.520145,
      "n_seeds": 5
     }
    },
@@ -2127,14 +2127,14 @@
     "reason": "the interquartile ranges overlap",
     "published": {
      "method": "M07",
-     "sigma": 1.343284,
-     "eff": 0.722564,
-     "n_seeds": 7
+     "sigma": 0.327752,
+     "eff": 0.722359,
+     "n_seeds": 6
     },
     "proposed": {
      "method": "B5",
-     "sigma": 1.277946,
-     "eff": 0.722766,
+     "sigma": 0.256918,
+     "eff": 0.723997,
      "n_seeds": 5
     }
    },
@@ -2142,15 +2142,15 @@
     "result": "tie",
     "reason": "the interquartile ranges overlap",
     "published": {
-     "method": "M07",
-     "sigma": 9.220303,
-     "eff": 0.59644,
+     "method": "M12",
+     "sigma": 9.088585,
+     "eff": 0.598904,
      "n_seeds": 7
     },
     "proposed": {
-     "method": "B1",
-     "sigma": 9.133446,
-     "eff": 0.596734,
+     "method": "B5",
+     "sigma": 9.046721,
+     "eff": 0.59692,
      "n_seeds": 5
     }
    },
@@ -2158,9 +2158,9 @@
     "result": "tie",
     "reason": "one kind has no row",
     "published": {
-     "method": "M18",
-     "sigma": 10.200997,
-     "eff": 0.514306,
+     "method": "M04",
+     "sigma": 36.337007,
+     "eff": 0.924582,
      "n_seeds": 20
     },
     "proposed": null
@@ -2169,9 +2169,9 @@
     "result": "tie",
     "reason": "one kind has no row",
     "published": {
-     "method": "M18",
-     "sigma": 27.307136,
-     "eff": 0.447315,
+     "method": "M04",
+     "sigma": 41.495906,
+     "eff": 0.791013,
      "n_seeds": 20
     },
     "proposed": null
@@ -2185,43 +2185,43 @@
      "sigma": 0.0,
      "q1": 0.0,
      "q3": 0.0,
-     "eff": 0.7379115,
-     "evals": 10533.0,
+     "eff": 0.7374045,
+     "evals": 328.0,
      "its": 25.5,
-     "time_s": 38.474410000000006
+     "time_s": 1.477337
     },
     "device": {
      "n": 6,
-     "sigma": 11.1135585,
-     "q1": 10.8961385,
-     "q3": 11.3120615,
-     "eff": 0.4907765,
-     "evals": 11083.0,
-     "its": 27.25,
-     "time_s": 891.6796715
+     "sigma": 11.2675325,
+     "q1": 10.666315,
+     "q3": 11.407965,
+     "eff": 0.4870985,
+     "evals": 1099.5,
+     "its": 28.75,
+     "time_s": 99.13468
     }
    },
    "B4": {
     "group": "proposed",
     "ideal": {
      "n": 6,
-     "sigma": 0.4426465,
-     "q1": 0.43049899999999997,
-     "q3": 0.45416650000000003,
-     "eff": 0.7256545000000001,
-     "evals": 8164.0,
+     "sigma": 0.44336949999999997,
+     "q1": 0.4227085,
+     "q3": 0.4525595,
+     "eff": 0.7257925000000001,
+     "evals": 8180.0,
      "its": 100.0,
-     "time_s": 32.168662999999995
+     "time_s": 27.564134
     },
     "device": {
      "n": 6,
-     "sigma": 22.509949,
-     "q1": 22.007158500000003,
-     "q3": 22.757401,
-     "eff": 0.5042715,
-     "evals": 8164.0,
+     "sigma": 22.456218999999997,
+     "q1": 22.059746,
+     "q3": 22.706336,
+     "eff": 0.504796,
+     "evals": 8180.0,
      "its": 100.0,
-     "time_s": 31.556295
+     "time_s": 27.381178
     }
    },
    "B5": {
@@ -2231,20 +2231,20 @@
      "sigma": 0.297986,
      "q1": 0.243915,
      "q3": 0.352056,
-     "eff": 0.769132,
-     "evals": 7269.0,
-     "its": 1977.0,
-     "time_s": 26.596613
+     "eff": 0.768835,
+     "evals": 7272.0,
+     "its": 1976.0,
+     "time_s": 25.410936
     },
     "device": {
      "n": 6,
-     "sigma": 23.5333335,
-     "q1": 22.822814,
-     "q3": 24.3160325,
+     "sigma": 23.589252000000002,
+     "q1": 22.763922,
+     "q3": 24.2692275,
      "eff": 0.5188524999999999,
      "evals": 7198.5,
-     "its": 1962.0,
-     "time_s": 27.1463435
+     "its": 1962.5,
+     "time_s": 27.0340705
     }
    },
    "M01": {
@@ -2257,17 +2257,17 @@
      "eff": 0.426205,
      "evals": 2.0,
      "its": 1.0,
-     "time_s": 0.008282
+     "time_s": 0.008343
     },
     "device": {
      "n": 6,
-     "sigma": 100.7326285,
-     "q1": 100.46284700000001,
-     "q3": 100.966053,
+     "sigma": 100.72807,
+     "q1": 100.4598585,
+     "q3": 100.95702200000001,
      "eff": 0.281477,
      "evals": 2.0,
      "its": 1.0,
-     "time_s": 0.009087
+     "time_s": 0.009868499999999999
     }
    },
    "M02": {
@@ -2280,17 +2280,17 @@
      "eff": 0.705685,
      "evals": 2.0,
      "its": 1.0,
-     "time_s": 0.008087
+     "time_s": 0.007818
     },
     "device": {
      "n": 6,
      "sigma": 35.655682999999996,
      "q1": 34.021757,
-     "q3": 36.484841,
+     "q3": 36.492824,
      "eff": 0.48383149999999997,
      "evals": 2.0,
      "its": 1.0,
-     "time_s": 0.008175
+     "time_s": 0.008603
     }
    },
    "M03": {
@@ -2303,17 +2303,17 @@
      "eff": 0.014987,
      "evals": 1.0,
      "its": 1.0,
-     "time_s": 0.107093
+     "time_s": 0.097568
     },
     "device": {
      "n": 6,
-     "sigma": 95.832998,
-     "q1": 93.14829950000001,
-     "q3": 100.86797250000001,
-     "eff": 0.0126445,
+     "sigma": 96.16986750000001,
+     "q1": 93.068183,
+     "q3": 101.6351855,
+     "eff": 0.012725,
      "evals": 1.0,
      "its": 1.0,
-     "time_s": 0.0998165
+     "time_s": 0.0990655
     }
    },
    "M04": {
@@ -2326,7 +2326,7 @@
      "eff": 0.775472,
      "evals": 202.0,
      "its": 100.0,
-     "time_s": 0.700249
+     "time_s": 0.801357
     },
     "device": {
      "n": 6,
@@ -2336,7 +2336,7 @@
      "eff": 0.533327,
      "evals": 202.0,
      "its": 100.0,
-     "time_s": 1.3521975
+     "time_s": 1.576209
     }
    },
    "M05": {
@@ -2349,7 +2349,7 @@
      "eff": 0.774278,
      "evals": 202.0,
      "its": 100.0,
-     "time_s": 0.738816
+     "time_s": 0.748073
     },
     "device": {
      "n": 6,
@@ -2359,7 +2359,7 @@
      "eff": 0.52778,
      "evals": 202.0,
      "its": 100.0,
-     "time_s": 1.43734
+     "time_s": 1.4257865
     }
    },
    "M06": {
@@ -2372,40 +2372,40 @@
      "eff": 0.768982,
      "evals": 202.0,
      "its": 100.0,
-     "time_s": 0.785733
+     "time_s": 0.674741
     },
     "device": {
      "n": 6,
      "sigma": 23.42857,
      "q1": 22.9550005,
      "q3": 24.16997,
-     "eff": 0.5239995,
+     "eff": 0.5237305,
      "evals": 202.0,
      "its": 100.0,
-     "time_s": 1.5406115
+     "time_s": 1.6408559999999999
     }
    },
    "M07": {
     "group": "published",
     "ideal": {
      "n": 6,
-     "sigma": 0.138069,
+     "sigma": 0.138347,
      "q1": 0.0002575,
-     "q3": 0.225237,
-     "eff": 0.7374095,
+     "q3": 0.2301795,
+     "eff": 0.737561,
      "evals": 202.0,
      "its": 100.0,
-     "time_s": 1.6841409999999999
+     "time_s": 1.6628225
     },
     "device": {
      "n": 6,
      "sigma": 23.553361,
      "q1": 22.6636425,
      "q3": 24.1875095,
-     "eff": 0.5119165,
+     "eff": 0.5116305,
      "evals": 202.0,
      "its": 100.0,
-     "time_s": 1.692057
+     "time_s": 1.710912
     }
    },
    "M08": {
@@ -2420,20 +2420,20 @@
      "sigma": 0.06802,
      "q1": 0.063652,
      "q3": 0.069942,
-     "eff": 0.638709,
+     "eff": 0.637625,
      "evals": 102.0,
      "its": 100.0,
-     "time_s": 105.334425
+     "time_s": 100.180789
     },
     "device": {
      "n": 6,
      "sigma": 22.41508,
      "q1": 21.870903,
      "q3": 22.9258635,
-     "eff": 0.43057049999999997,
+     "eff": 0.430616,
      "evals": 102.0,
      "its": 100.0,
-     "time_s": 103.719897
+     "time_s": 99.3741325
     }
    },
    "M10": {
@@ -2446,7 +2446,7 @@
      "eff": 0.737237,
      "evals": 338.0,
      "its": 100.0,
-     "time_s": 0.914313
+     "time_s": 0.979984
     },
     "device": {
      "n": 6,
@@ -2454,45 +2454,45 @@
      "q1": 21.7697255,
      "q3": 23.0648695,
      "eff": 0.5056055,
-     "evals": 336.5,
+     "evals": 338.0,
      "its": 100.0,
-     "time_s": 0.9726925
+     "time_s": 1.10324
     }
    },
    "M11": {
     "group": "published",
     "ideal": {
      "n": 7,
-     "sigma": 1.200171,
+     "sigma": 1.199525,
      "q1": 1.049431,
      "q3": 1.279079,
      "eff": 0.765851,
      "evals": 202.0,
      "its": 100.0,
-     "time_s": 0.821564
+     "time_s": 0.582987
     },
     "device": {
      "n": 6,
-     "sigma": 13.699316,
-     "q1": 12.932043499999999,
-     "q3": 14.3837495,
-     "eff": 0.509383,
+     "sigma": 13.6828295,
+     "q1": 12.844471500000001,
+     "q3": 14.3513065,
+     "eff": 0.5102869999999999,
      "evals": 202.0,
      "its": 100.0,
-     "time_s": 17.187075999999998
+     "time_s": 12.662299
     }
    },
    "M12": {
     "group": "published",
     "ideal": {
      "n": 3,
-     "sigma": 19.26218,
-     "q1": 19.176133,
-     "q3": 19.433439,
-     "eff": 0.812519,
+     "sigma": 19.318268,
+     "q1": 19.186119,
+     "q3": 19.52051,
+     "eff": 0.812803,
      "evals": 362.0,
      "its": 100.0,
-     "time_s": 16.532491
+     "time_s": 13.41236
     },
     "device": {
      "n": 3,
@@ -2502,7 +2502,7 @@
      "eff": 0.609005,
      "evals": 362.0,
      "its": 100.0,
-     "time_s": 17.227936
+     "time_s": 13.389102
     }
    },
    "M13": {
@@ -2512,20 +2512,20 @@
      "sigma": 2.215581,
      "q1": 1.9533445,
      "q3": 2.641531,
-     "eff": 0.733622,
+     "eff": 0.733503,
      "evals": 338.0,
      "its": 100.0,
-     "time_s": 1.3371205000000002
+     "time_s": 1.017042
     },
     "device": {
      "n": 6,
-     "sigma": 16.2390875,
-     "q1": 15.2721655,
-     "q3": 17.162819,
-     "eff": 0.488618,
-     "evals": 1242.5,
+     "sigma": 15.8044405,
+     "q1": 14.827622,
+     "q3": 16.9276675,
+     "eff": 0.493462,
+     "evals": 1232.5,
      "its": 100.0,
-     "time_s": 147.686738
+     "time_s": 109.29383000000001
     }
    },
    "M14": {
@@ -2538,7 +2538,7 @@
      "eff": 0.736576,
      "evals": 114.0,
      "its": 2.0,
-     "time_s": 0.851661
+     "time_s": 0.781962
     },
     "device": {
      "n": 6,
@@ -2548,7 +2548,7 @@
      "eff": 0.518815,
      "evals": 101.5,
      "its": 1.5,
-     "time_s": 0.862344
+     "time_s": 0.8111839999999999
     }
    },
    "M18": {
@@ -2560,13 +2560,13 @@
     "group": "published",
     "ideal": {
      "n": 1,
-     "sigma": 16.438965,
-     "q1": 15.008166,
-     "q3": 17.308641,
-     "eff": 0.890691,
+     "sigma": 16.557069,
+     "q1": 14.966408,
+     "q3": 17.362204,
+     "eff": 0.891281,
      "evals": 101.0,
      "its": 100.0,
-     "time_s": 13.990756
+     "time_s": 15.176864
     },
     "device": null
    }
@@ -2580,46 +2580,46 @@
      "method": "M01",
      "sigma": 6.552854,
      "eff": 0.295953,
-     "time_s": 0.004463,
+     "time_s": 0.005434,
      "n_seeds": 20
     },
     "proposed": {
      "method": "B1",
-     "sigma": 8.116129,
-     "eff": 0.463319,
-     "time_s": 1.113744,
+     "sigma": 8.266997,
+     "eff": 0.464141,
+     "time_s": 1.173248,
      "n_seeds": 5
     },
     "B1": {
-     "sigma": 8.116129,
-     "eff": 0.463319,
-     "time_s": 1.113744,
+     "sigma": 8.266997,
+     "eff": 0.464141,
+     "time_s": 1.173248,
      "n_seeds": 5
     }
    },
    "iterations_100": {
     "geometry": "G2",
-    "result": "published",
-    "reason": "the rule holds",
+    "result": "tie",
+    "reason": "fewer than 5 seeds",
     "published": {
      "method": "M01",
      "sigma": 6.552854,
      "eff": 0.295953,
-     "time_s": 0.004469,
+     "time_s": 0.005586,
      "n_seeds": 20
     },
     "proposed": {
-     "method": "B4",
-     "sigma": 17.254669,
-     "eff": 0.468756,
-     "time_s": 20.129396,
-     "n_seeds": 12
+     "method": "B1",
+     "sigma": 8.898557,
+     "eff": 0.463977,
+     "time_s": 69.996292,
+     "n_seeds": 3
     },
     "B1": {
-     "sigma": 8.314638,
-     "eff": 0.463908,
-     "time_s": 872.972902,
-     "n_seeds": 2
+     "sigma": 8.898557,
+     "eff": 0.463977,
+     "time_s": 69.996292,
+     "n_seeds": 3
     }
    }
   },
@@ -2647,6 +2647,11 @@
       "lambda": 0.15789473684210525,
       "efficiency": 0.836216,
       "uniformity": 0.978576
+     },
+     {
+      "lambda": 0.21052631578947367,
+      "efficiency": 0.836686,
+      "uniformity": 0.968765
      }
     ]
    },
@@ -2698,6 +2703,21 @@
       "lambda": 0.47368421052631576,
       "efficiency": 0.70828,
       "uniformity": 0.983845
+     },
+     {
+      "lambda": 0.5263157894736842,
+      "efficiency": 0.708302,
+      "uniformity": 0.979907
+     },
+     {
+      "lambda": 0.5789473684210527,
+      "efficiency": 0.70833,
+      "uniformity": 0.975013
+     },
+     {
+      "lambda": 0.631578947368421,
+      "efficiency": 0.708365,
+      "uniformity": 0.968753
      }
     ]
    },
@@ -2737,8 +2757,8 @@
      },
      {
       "lambda": 0.3157894736842105,
-      "efficiency": 0.715786,
-      "uniformity": 0.987383
+      "efficiency": 0.716096,
+      "uniformity": 0.987118
      }
     ]
    },
@@ -2773,8 +2793,8 @@
      },
      {
       "lambda": 0.2631578947368421,
-      "efficiency": 0.771217,
-      "uniformity": 0.972746
+      "efficiency": 0.771201,
+      "uniformity": 0.973624
      }
     ]
    },
@@ -2843,39 +2863,39 @@
    }
   ],
   "grid_100": {
-   "B1/G1/device": 13.912479,
+   "B1/G1/device": 13.636508,
    "B1/G1/ideal": 0.0,
-   "B1/G2/device": 8.314638,
+   "B1/G2/device": 8.898557,
    "B1/G2/ideal": 0.0,
-   "B1/G3/device": 4.283142,
+   "B1/G3/device": 4.24178,
    "B1/G3/ideal": 0.0,
-   "B1/G4/device": 81.088055,
+   "B1/G4/device": 65.43031,
    "B1/G4/ideal": 0.0,
    "B1/G6a/device": 13.987248,
    "B1/G6a/ideal": 0.0,
    "B1/G6b/device": 4.393168,
    "B1/G6b/ideal": 0.0,
-   "B4/G1/device": 24.443102,
-   "B4/G1/ideal": 0.397163,
-   "B4/G2/device": 17.254669,
-   "B4/G2/ideal": 0.299961,
-   "B4/G3/device": 20.576796,
-   "B4/G3/ideal": 0.48813,
-   "B4/G4/device": 83.632532,
-   "B4/G4/ideal": 0.367027,
+   "B4/G1/device": 24.401002,
+   "B4/G1/ideal": 0.399789,
+   "B4/G2/device": 17.019078,
+   "B4/G2/ideal": 0.302162,
+   "B4/G3/device": 20.511436,
+   "B4/G3/ideal": 0.48695,
+   "B4/G4/device": 87.480584,
+   "B4/G4/ideal": 0.36307,
    "B4/G6a/device": 29.824897,
    "B4/G6a/ideal": 0.701026,
    "B4/G6b/device": 9.112265,
    "B4/G6b/ideal": 1.373675,
-   "B5/G1/device": 26.39392,
+   "B5/G1/device": 26.506048,
    "B5/G1/ideal": 0.232593,
    "B5/G2/device": 18.141278,
    "B5/G2/ideal": 0.202181,
-   "B5/G3/device": 20.672747,
+   "B5/G3/device": 20.672456,
    "B5/G3/ideal": 0.218176,
    "B5/G4/device": 91.351584,
-   "B5/G4/ideal": 0.389717,
-   "B5/G5/ideal": 0.319488,
+   "B5/G4/ideal": 0.304651,
+   "B5/G5/ideal": 0.307085,
    "B5/G6a/device": 30.228407,
    "B5/G6a/ideal": 0.297986,
    "B5/G6b/device": 8.896505,
@@ -2891,7 +2911,7 @@
    "M01/G5/ideal": 164.203551,
    "M01/G6a/device": 833.872289,
    "M01/G6a/ideal": 958.160619,
-   "M01/G6b/device": 26.708811,
+   "M01/G6b/device": 26.699694,
    "M01/G6b/ideal": 24.784475,
    "M02/G1/device": 49.779151,
    "M02/G1/ideal": 43.152837,
@@ -2902,10 +2922,10 @@
    "M02/G4/device": 99.580597,
    "M02/G4/ideal": 25.035385,
    "M02/G5/ideal": 43.506738,
-   "M02/G6a/device": 50.175225,
-   "M02/G6a/ideal": 39.40804,
-   "M02/G6b/device": 16.847415,
-   "M02/G6b/ideal": 14.231301,
+   "M02/G6a/device": 50.519329,
+   "M02/G6a/ideal": 39.313927,
+   "M02/G6b/device": 17.065124,
+   "M02/G6b/ideal": 14.24989,
    "M03/G1/device": 89.056219,
    "M03/G1/ideal": 78.558194,
    "M03/G2/device": 46.265452,
@@ -2915,10 +2935,10 @@
    "M03/G4/device": 934.468881,
    "M03/G4/ideal": 85.738596,
    "M03/G5/ideal": 64.348175,
-   "M03/G6a/device": 102.609777,
-   "M03/G6a/ideal": 101.102842,
-   "M03/G6b/device": 230.199133,
-   "M03/G6b/ideal": 98.964532,
+   "M03/G6a/device": 103.283516,
+   "M03/G6a/ideal": 100.576273,
+   "M03/G6b/device": 235.532304,
+   "M03/G6b/ideal": 97.65821,
    "M04/G1/device": 31.151263,
    "M04/G1/ideal": 15.901322,
    "M04/G2/device": 18.106752,
@@ -2929,9 +2949,9 @@
    "M04/G4/ideal": 12.992229,
    "M04/G5/ideal": 16.047028,
    "M04/G6a/device": 37.136978,
-   "M04/G6a/ideal": 16.350842,
-   "M04/G6b/device": 15.031941,
-   "M04/G6b/ideal": 10.535384,
+   "M04/G6a/ideal": 16.136381,
+   "M04/G6b/device": 14.932305,
+   "M04/G6b/ideal": 10.577645,
    "M04/G7/device": 39.935941,
    "M04/G7/ideal": 34.569831,
    "M05/G1/device": 28.275904,
@@ -2946,7 +2966,7 @@
    "M05/G6a/device": 35.566538,
    "M05/G6a/ideal": 11.784607,
    "M05/G6b/device": 12.170579,
-   "M05/G6b/ideal": 7.194998,
+   "M05/G6b/ideal": 7.195902,
    "M06/G1/device": 26.127162,
    "M06/G1/ideal": 0.474697,
    "M06/G2/device": 17.675019,
@@ -2956,7 +2976,7 @@
    "M06/G4/device": 96.374438,
    "M06/G4/ideal": 0.291944,
    "M06/G5/ideal": 0.301277,
-   "M06/G6a/device": 30.473708,
+   "M06/G6a/device": 30.201625,
    "M06/G6a/ideal": 0.494244,
    "M06/G6b/device": 8.845632,
    "M06/G6b/ideal": 0.25933,
@@ -2968,16 +2988,16 @@
    "M07/G3/ideal": 0.0,
    "M07/G4/device": 85.156683,
    "M07/G4/ideal": 0.011994,
-   "M07/G6a/device": 30.06487,
-   "M07/G6a/ideal": 1.01506,
-   "M07/G6b/device": 9.155891,
-   "M07/G6b/ideal": 0.264144,
+   "M07/G6a/device": 29.871824,
+   "M07/G6a/ideal": 1.019554,
+   "M07/G6b/device": 9.091812,
+   "M07/G6b/ideal": 0.2647,
    "M08/G7/device": 160.415681,
    "M08/G7/ideal": 5.147515,
    "M09/G1/device": 24.015868,
    "M09/G1/ideal": 0.068537,
-   "M09/G2/device": 16.853881,
-   "M09/G2/ideal": 0.014836,
+   "M09/G2/device": 16.930569,
+   "M09/G2/ideal": 0.014616,
    "M09/G3/device": 20.814292,
    "M09/G3/ideal": 0.051334,
    "M09/G4/device": 88.335134,
@@ -2996,46 +3016,46 @@
    "M10/G4/device": 84.550649,
    "M10/G4/ideal": 2.197729,
    "M10/G5/ideal": 3.064608,
-   "M10/G6a/device": 30.61912,
-   "M10/G6a/ideal": 1.410869,
+   "M10/G6a/device": 30.742104,
+   "M10/G6a/ideal": 1.416877,
    "M10/G6b/device": 9.374399,
    "M10/G6b/ideal": 1.553599,
    "M10/G7/device": 62.304848,
    "M10/G7/ideal": 21.506757,
-   "M11/G1/device": 12.968511,
+   "M11/G1/device": 12.776655,
    "M11/G1/ideal": 1.198389,
    "M11/G2/device": 8.878911,
    "M11/G2/ideal": 0.489876,
-   "M11/G3/device": 14.430121,
+   "M11/G3/device": 14.589004,
    "M11/G3/ideal": 0.827269,
    "M11/G4/device": 20.558963,
    "M11/G4/ideal": 1.261049,
    "M11/G5/ideal": 2.20729,
-   "M11/G6a/device": 18.141015,
-   "M11/G6a/ideal": 1.213761,
-   "M11/G6b/device": 8.563618,
-   "M11/G6b/ideal": 1.200171,
+   "M11/G6a/device": 18.023186,
+   "M11/G6a/ideal": 1.219872,
+   "M11/G6b/device": 8.659087,
+   "M11/G6b/ideal": 1.199525,
    "M11/G7/device": 31.131033,
    "M11/G7/ideal": 22.458902,
    "M12/G1/device": 32.32957,
    "M12/G1/ideal": 18.933279,
-   "M12/G6a/device": 35.999988,
-   "M12/G6a/ideal": 19.26218,
-   "M12/G6b/device": 21.190864,
-   "M12/G6b/ideal": 19.339137,
-   "M13/G1/device": 15.342465,
+   "M12/G6a/device": 36.262996,
+   "M12/G6a/ideal": 19.318268,
+   "M12/G6b/device": 21.276065,
+   "M12/G6b/ideal": 19.374443,
+   "M13/G1/device": 14.854139,
    "M13/G1/ideal": 2.233433,
    "M13/G2/device": 8.899558,
    "M13/G2/ideal": 6.410018,
-   "M13/G3/device": 17.13571,
+   "M13/G3/device": 16.754742,
    "M13/G3/ideal": 3.1221,
-   "M13/G4/device": 22.775631,
+   "M13/G4/device": 21.647218,
    "M13/G4/ideal": 2.197729,
    "M13/G6a/device": 26.481785,
-   "M13/G6a/ideal": 1.410869,
+   "M13/G6a/ideal": 1.416877,
    "M13/G6b/device": 7.392934,
    "M13/G6b/ideal": 1.553599,
-   "M13/G7/device": 32.851579,
+   "M13/G7/device": 30.901274,
    "M13/G7/ideal": 21.506757,
    "M14/G1/device": 27.217624,
    "M14/G1/ideal": 1.749471,
@@ -3052,38 +3072,462 @@
    "M14/G6b/ideal": 0.705167,
    "M18/G7/device": 49.014082,
    "M18/G7/ideal": 5.586486,
-   "M19/G5/ideal": 16.438965
+   "M19/G5/ideal": 16.557069
+  },
+  "iters_read": {
+   "B1/G1/device": 13.0,
+   "B1/G1/ideal": 39.0,
+   "B1/G2/device": 13.0,
+   "B1/G2/ideal": 18.0,
+   "B1/G3/device": 13.0,
+   "B1/G3/ideal": 21.0,
+   "B1/G4/device": 13.0,
+   "B1/G4/ideal": 27.0,
+   "B1/G6a/device": 11.0,
+   "B1/G6a/ideal": 7.0,
+   "B1/G6b/device": 12.0,
+   "B1/G6b/ideal": 7.0,
+   "B4/G1/device": 3.0,
+   "B4/G1/ideal": 3.0,
+   "B4/G2/device": 5.0,
+   "B4/G2/ideal": 5.0,
+   "B4/G3/device": 3.0,
+   "B4/G3/ideal": 3.0,
+   "B4/G4/device": 3.0,
+   "B4/G4/ideal": 3.0,
+   "B4/G6a/device": 0.0,
+   "B4/G6a/ideal": 0.0,
+   "B4/G6b/device": 0.0,
+   "B4/G6b/ideal": 0.0,
+   "B5/G1/device": 85.5,
+   "B5/G1/ideal": 86.0,
+   "B5/G2/device": 106.0,
+   "B5/G2/ideal": 108.5,
+   "B5/G3/device": 52.0,
+   "B5/G3/ideal": 51.0,
+   "B5/G4/device": 59.0,
+   "B5/G4/ideal": 60.0,
+   "B5/G5/ideal": 90.0,
+   "B5/G6a/device": 11.0,
+   "B5/G6a/ideal": 12.0,
+   "B5/G6b/device": 15.0,
+   "B5/G6b/ideal": 14.0,
+   "M01/G1/device": 1.0,
+   "M01/G1/ideal": 1.0,
+   "M01/G2/device": 1.0,
+   "M01/G2/ideal": 1.0,
+   "M01/G3/device": 1.0,
+   "M01/G3/ideal": 1.0,
+   "M01/G4/device": 1.0,
+   "M01/G4/ideal": 1.0,
+   "M01/G5/ideal": 1.0,
+   "M01/G6a/device": 1.0,
+   "M01/G6a/ideal": 1.0,
+   "M01/G6b/device": 1.0,
+   "M01/G6b/ideal": 1.0,
+   "M02/G1/device": 1.0,
+   "M02/G1/ideal": 1.0,
+   "M02/G2/device": 1.0,
+   "M02/G2/ideal": 1.0,
+   "M02/G3/device": 1.0,
+   "M02/G3/ideal": 1.0,
+   "M02/G4/device": 1.0,
+   "M02/G4/ideal": 1.0,
+   "M02/G5/ideal": 1.0,
+   "M02/G6a/device": 1.0,
+   "M02/G6a/ideal": 1.0,
+   "M02/G6b/device": 1.0,
+   "M02/G6b/ideal": 1.0,
+   "M03/G1/device": 1.0,
+   "M03/G1/ideal": 1.0,
+   "M03/G2/device": 1.0,
+   "M03/G2/ideal": 1.0,
+   "M03/G3/device": 1.0,
+   "M03/G3/ideal": 1.0,
+   "M03/G4/device": 1.0,
+   "M03/G4/ideal": 1.0,
+   "M03/G5/ideal": 1.0,
+   "M03/G6a/device": 1.0,
+   "M03/G6a/ideal": 1.0,
+   "M03/G6b/device": 1.0,
+   "M03/G6b/ideal": 1.0,
+   "M04/G1/device": 41.5,
+   "M04/G1/ideal": 42.0,
+   "M04/G2/device": 276.0,
+   "M04/G2/ideal": 254.5,
+   "M04/G3/device": 145.0,
+   "M04/G3/ideal": 149.5,
+   "M04/G4/device": 124.0,
+   "M04/G4/ideal": 127.0,
+   "M04/G5/ideal": 194.0,
+   "M04/G6a/device": 9.0,
+   "M04/G6a/ideal": 8.0,
+   "M04/G6b/device": 9.0,
+   "M04/G6b/ideal": 9.0,
+   "M04/G7/device": 38.5,
+   "M04/G7/ideal": 35.5,
+   "M05/G1/device": 48.0,
+   "M05/G1/ideal": 47.0,
+   "M05/G2/device": 263.5,
+   "M05/G2/ideal": 262.5,
+   "M05/G3/device": 132.0,
+   "M05/G3/ideal": 148.0,
+   "M05/G4/device": 135.5,
+   "M05/G4/ideal": 133.0,
+   "M05/G5/ideal": 203.0,
+   "M05/G6a/device": 8.0,
+   "M05/G6a/ideal": 7.0,
+   "M05/G6b/device": 8.0,
+   "M05/G6b/ideal": 8.0,
+   "M06/G1/device": 40.0,
+   "M06/G1/ideal": 40.0,
+   "M06/G2/device": 288.0,
+   "M06/G2/ideal": 284.5,
+   "M06/G3/device": 165.5,
+   "M06/G3/ideal": 176.5,
+   "M06/G4/device": 155.5,
+   "M06/G4/ideal": 157.0,
+   "M06/G5/ideal": 222.5,
+   "M06/G6a/device": 7.0,
+   "M06/G6a/ideal": 7.0,
+   "M06/G6b/device": 7.0,
+   "M06/G6b/ideal": 8.0,
+   "M07/G1/device": 39.5,
+   "M07/G1/ideal": 39.0,
+   "M07/G2/device": 253.5,
+   "M07/G2/ideal": 240.0,
+   "M07/G3/device": 154.5,
+   "M07/G3/ideal": 135.0,
+   "M07/G4/device": 127.5,
+   "M07/G4/ideal": 133.5,
+   "M07/G6a/device": 11.0,
+   "M07/G6a/ideal": 9.0,
+   "M07/G6b/device": 13.5,
+   "M07/G6b/ideal": 13.5,
+   "M08/G7/device": 49.0,
+   "M08/G7/ideal": 29.5,
+   "M09/G1/device": 2.0,
+   "M09/G1/ideal": 2.0,
+   "M09/G2/device": 2.0,
+   "M09/G2/ideal": 2.0,
+   "M09/G3/device": 2.0,
+   "M09/G3/ideal": 1.0,
+   "M09/G4/device": 2.0,
+   "M09/G4/ideal": 1.0,
+   "M09/G5/ideal": 1.0,
+   "M09/G6a/device": 1.0,
+   "M09/G6a/ideal": 1.0,
+   "M09/G6b/device": 1.0,
+   "M09/G6b/ideal": 1.0,
+   "M10/G1/device": 111.5,
+   "M10/G1/ideal": 111.5,
+   "M10/G2/device": 213.0,
+   "M10/G2/ideal": 227.0,
+   "M10/G3/device": 95.0,
+   "M10/G3/ideal": 109.0,
+   "M10/G4/device": 83.0,
+   "M10/G4/ideal": 86.5,
+   "M10/G5/ideal": 126.0,
+   "M10/G6a/device": 1.0,
+   "M10/G6a/ideal": 1.0,
+   "M10/G6b/device": 1.0,
+   "M10/G6b/ideal": 1.0,
+   "M10/G7/device": 22.0,
+   "M10/G7/ideal": 19.5,
+   "M11/G1/device": 8.0,
+   "M11/G1/ideal": 187.5,
+   "M11/G2/device": 9.0,
+   "M11/G2/ideal": 300.0,
+   "M11/G3/device": 8.0,
+   "M11/G3/ideal": 190.0,
+   "M11/G4/device": 8.0,
+   "M11/G4/ideal": 167.0,
+   "M11/G5/ideal": 215.5,
+   "M11/G6a/device": 2.0,
+   "M11/G6a/ideal": 7.0,
+   "M11/G6b/device": 2.0,
+   "M11/G6b/ideal": 9.0,
+   "M11/G7/device": 9.0,
+   "M11/G7/ideal": 46.0,
+   "M12/G1/device": 21.0,
+   "M12/G1/ideal": 20.5,
+   "M12/G6a/device": 0.0,
+   "M12/G6a/ideal": 0.0,
+   "M12/G6b/device": 0.0,
+   "M12/G6b/ideal": 0.0,
+   "M13/G1/device": 1.5,
+   "M13/G1/ideal": 109.0,
+   "M13/G2/device": 1.0,
+   "M13/G2/ideal": 209.5,
+   "M13/G3/device": 1.0,
+   "M13/G3/ideal": 104.0,
+   "M13/G4/device": 2.0,
+   "M13/G4/ideal": 93.5,
+   "M13/G6a/device": 1.0,
+   "M13/G6a/ideal": 1.0,
+   "M13/G6b/device": 1.0,
+   "M13/G6b/ideal": 1.0,
+   "M13/G7/device": 1.0,
+   "M13/G7/ideal": 20.0,
+   "M14/G1/device": 1.0,
+   "M14/G1/ideal": 1.0,
+   "M14/G2/device": 2.0,
+   "M14/G2/ideal": 2.0,
+   "M14/G3/device": 2.0,
+   "M14/G3/ideal": 2.0,
+   "M14/G4/device": 2.0,
+   "M14/G4/ideal": 2.0,
+   "M14/G5/ideal": 3.0,
+   "M14/G6a/device": 1.0,
+   "M14/G6a/ideal": 1.0,
+   "M14/G6b/device": 1.0,
+   "M14/G6b/ideal": 1.0,
+   "M18/G7/device": 19.0,
+   "M18/G7/ideal": 19.0,
+   "M19/G5/ideal": 7.0
+  },
+  "time_100": {
+   "B1/G1/device": 116.471553,
+   "B1/G1/ideal": 1.852858,
+   "B1/G2/device": 69.996292,
+   "B1/G2/ideal": 0.426642,
+   "B1/G3/device": 47.775317,
+   "B1/G3/ideal": 0.891659,
+   "B1/G4/device": 81.797807,
+   "B1/G4/ideal": 1.101816,
+   "B1/G6a/device": 386.970481,
+   "B1/G6a/ideal": 40.434722,
+   "B1/G6b/device": 369.420792,
+   "B1/G6b/ideal": 20.024453,
+   "B4/G1/device": 22.055468,
+   "B4/G1/ideal": 22.595444,
+   "B4/G2/device": 16.942963,
+   "B4/G2/ideal": 16.64359,
+   "B4/G3/device": 27.194124,
+   "B4/G3/ideal": 28.009275,
+   "B4/G4/device": 27.568232,
+   "B4/G4/ideal": 27.118993,
+   "B4/G6a/device": 548.836736,
+   "B4/G6a/ideal": 529.351449,
+   "B4/G6b/device": 454.871504,
+   "B4/G6b/ideal": 444.768082,
+   "B5/G1/device": 27.06502,
+   "B5/G1/ideal": 25.410936,
+   "B5/G2/device": 12.053419,
+   "B5/G2/ideal": 11.940104,
+   "B5/G3/device": 21.836642,
+   "B5/G3/ideal": 21.10378,
+   "B5/G4/device": 27.003121,
+   "B5/G4/ideal": 25.515461,
+   "B5/G5/ideal": 18.687362,
+   "B5/G6a/device": 377.302031,
+   "B5/G6a/ideal": 384.696093,
+   "B5/G6b/device": 295.456374,
+   "B5/G6b/ideal": 329.689495,
+   "M01/G1/device": 0.007572,
+   "M01/G1/ideal": 0.008343,
+   "M01/G2/device": 0.005586,
+   "M01/G2/ideal": 0.004562,
+   "M01/G3/device": 0.009146,
+   "M01/G3/ideal": 0.007963,
+   "M01/G4/device": 0.010591,
+   "M01/G4/ideal": 0.009406,
+   "M01/G5/ideal": 0.006699,
+   "M01/G6a/device": 0.217935,
+   "M01/G6a/ideal": 0.195766,
+   "M01/G6b/device": 0.16221,
+   "M01/G6b/ideal": 0.140916,
+   "M02/G1/device": 0.00738,
+   "M02/G1/ideal": 0.008031,
+   "M02/G2/device": 0.003976,
+   "M02/G2/ideal": 0.00419,
+   "M02/G3/device": 0.009082,
+   "M02/G3/ideal": 0.007818,
+   "M02/G4/device": 0.008124,
+   "M02/G4/ideal": 0.007587,
+   "M02/G5/ideal": 0.005993,
+   "M02/G6a/device": 0.200466,
+   "M02/G6a/ideal": 0.219772,
+   "M02/G6b/device": 0.167161,
+   "M02/G6b/ideal": 0.174391,
+   "M03/G1/device": 0.092414,
+   "M03/G1/ideal": 0.094498,
+   "M03/G2/device": 0.047194,
+   "M03/G2/ideal": 0.057057,
+   "M03/G3/device": 0.088783,
+   "M03/G3/ideal": 0.08625,
+   "M03/G4/device": 0.105717,
+   "M03/G4/ideal": 0.098976,
+   "M03/G5/ideal": 0.097568,
+   "M03/G6a/device": 5.800182,
+   "M03/G6a/ideal": 4.505328,
+   "M03/G6b/device": 3.995669,
+   "M03/G6b/ideal": 3.504968,
+   "M04/G1/device": 2.313025,
+   "M04/G1/ideal": 2.466196,
+   "M04/G2/device": 0.358067,
+   "M04/G2/ideal": 0.409211,
+   "M04/G3/device": 0.695835,
+   "M04/G3/ideal": 0.663097,
+   "M04/G4/device": 0.839393,
+   "M04/G4/ideal": 0.801357,
+   "M04/G5/ideal": 0.527983,
+   "M04/G6a/device": 11.819237,
+   "M04/G6a/ideal": 12.682363,
+   "M04/G6b/device": 12.381491,
+   "M04/G6b/ideal": 12.027649,
+   "M04/G7/device": 2.656937,
+   "M04/G7/ideal": 2.72906,
+   "M05/G1/device": 2.098792,
+   "M05/G1/ideal": 2.272204,
+   "M05/G2/device": 0.392749,
+   "M05/G2/ideal": 0.371251,
+   "M05/G3/device": 0.732216,
+   "M05/G3/ideal": 0.634,
+   "M05/G4/device": 0.752781,
+   "M05/G4/ideal": 0.748073,
+   "M05/G5/ideal": 0.522377,
+   "M05/G6a/device": 12.379517,
+   "M05/G6a/ideal": 10.938133,
+   "M05/G6b/device": 11.700876,
+   "M05/G6b/ideal": 11.948324,
+   "M06/G1/device": 2.628179,
+   "M06/G1/ideal": 2.613035,
+   "M06/G2/device": 0.371662,
+   "M06/G2/ideal": 0.380347,
+   "M06/G3/device": 0.567957,
+   "M06/G3/ideal": 0.609069,
+   "M06/G4/device": 0.653533,
+   "M06/G4/ideal": 0.674741,
+   "M06/G5/ideal": 0.482849,
+   "M06/G6a/device": 12.967674,
+   "M06/G6a/ideal": 11.692362,
+   "M06/G6b/device": 12.617631,
+   "M06/G6b/ideal": 13.013008,
+   "M07/G1/device": 2.665633,
+   "M07/G1/ideal": 2.545789,
+   "M07/G2/device": 0.398658,
+   "M07/G2/ideal": 0.410505,
+   "M07/G3/device": 0.690398,
+   "M07/G3/ideal": 0.717913,
+   "M07/G4/device": 0.756191,
+   "M07/G4/ideal": 0.779856,
+   "M07/G6a/device": 10.46399,
+   "M07/G6a/ideal": 9.50515,
+   "M07/G6b/device": 8.661227,
+   "M07/G6b/ideal": 9.377913,
+   "M08/G7/device": 2.326427,
+   "M08/G7/ideal": 3.604142,
+   "M09/G1/device": 98.499613,
+   "M09/G1/ideal": 98.983217,
+   "M09/G2/device": 87.777387,
+   "M09/G2/ideal": 85.143902,
+   "M09/G3/device": 98.570852,
+   "M09/G3/ideal": 96.361791,
+   "M09/G4/device": 100.177413,
+   "M09/G4/ideal": 104.361324,
+   "M09/G5/ideal": 100.180789,
+   "M09/G6a/device": 1242.26303,
+   "M09/G6a/ideal": 1220.774101,
+   "M09/G6b/device": 1053.383001,
+   "M09/G6b/ideal": 1084.122571,
+   "M10/G1/device": 0.901751,
+   "M10/G1/ideal": 0.903663,
+   "M10/G2/device": 0.521768,
+   "M10/G2/ideal": 0.516046,
+   "M10/G3/device": 1.018538,
+   "M10/G3/ideal": 0.979984,
+   "M10/G4/device": 1.187942,
+   "M10/G4/ideal": 1.169518,
+   "M10/G5/ideal": 0.792746,
+   "M10/G6a/device": 21.354268,
+   "M10/G6a/ideal": 21.792081,
+   "M10/G6b/device": 17.074384,
+   "M10/G6b/ideal": 17.317787,
+   "M10/G7/device": 3.267782,
+   "M10/G7/ideal": 3.575774,
+   "M11/G1/device": 12.065811,
+   "M11/G1/ideal": 0.582987,
+   "M11/G2/device": 12.338408,
+   "M11/G2/ideal": 0.330219,
+   "M11/G3/device": 12.617939,
+   "M11/G3/ideal": 0.556078,
+   "M11/G4/device": 12.706659,
+   "M11/G4/ideal": 0.617136,
+   "M11/G5/ideal": 0.475976,
+   "M11/G6a/device": 54.891688,
+   "M11/G6a/ideal": 13.339814,
+   "M11/G6b/device": 54.896162,
+   "M11/G6b/ideal": 11.014713,
+   "M11/G7/device": 11.998022,
+   "M11/G7/ideal": 2.173479,
+   "M12/G1/device": 3.026821,
+   "M12/G1/ideal": 3.069765,
+   "M12/G6a/device": 13.765403,
+   "M12/G6a/ideal": 13.541726,
+   "M12/G6b/device": 13.389102,
+   "M12/G6b/ideal": 13.41236,
+   "M13/G1/device": 65.263457,
+   "M13/G1/ideal": 0.951594,
+   "M13/G2/device": 134.183658,
+   "M13/G2/ideal": 0.519925,
+   "M13/G3/device": 76.997824,
+   "M13/G3/ideal": 0.92571,
+   "M13/G4/device": 84.404002,
+   "M13/G4/ideal": 1.08249,
+   "M13/G6a/device": 255.543948,
+   "M13/G6a/ideal": 21.869467,
+   "M13/G6b/device": 268.634568,
+   "M13/G6b/ideal": 16.775945,
+   "M13/G7/device": 87.582552,
+   "M13/G7/ideal": 3.463076,
+   "M14/G1/device": 0.439824,
+   "M14/G1/ideal": 0.434178,
+   "M14/G2/device": 0.652216,
+   "M14/G2/ideal": 0.611493,
+   "M14/G3/device": 0.801677,
+   "M14/G3/ideal": 0.761151,
+   "M14/G4/device": 0.820691,
+   "M14/G4/ideal": 0.781962,
+   "M14/G5/ideal": 2.146015,
+   "M14/G6a/device": 5.732904,
+   "M14/G6a/ideal": 5.711084,
+   "M14/G6b/device": 5.15311,
+   "M14/G6b/ideal": 5.21464,
+   "M18/G7/device": 3.319677,
+   "M18/G7/ideal": 3.325034,
+   "M19/G5/ideal": 15.176864
   }
  },
  "models": {
   "cgh_net": {
    "held_out_n": 162,
    "ratio": {
-    "median": 1.1404364306822061,
-    "q1": 1.1023794332039107,
-    "q3": 1.1628564565275732
+    "median": 1.140354239994652,
+    "q1": 1.102650346035416,
+    "q3": 1.1633941180550957
    },
    "time_ms": {
-    "median": 2028.7189000082435,
-    "q1": 2014.9224000051618,
-    "q3": 2042.8855499994825
+    "median": 1847.7862999934587,
+    "q1": 1832.9214000077627,
+    "q3": 1858.688100001018
    },
    "onnx_bytes": 4671540,
    "grid": 128,
    "steps": 16000,
    "batch": 32,
    "ratio_by_kind": {
-    "G5_lattice": 1.064826111444816,
-    "M19_three_plane": 1.1883012425393649,
-    "lattice": 1.1649139303627443,
-    "mixed": 1.1181037913263956,
-    "random": 1.1478832949493678,
-    "ring": 1.1002948537854376
+    "G5_lattice": 1.064996728306513,
+    "M19_three_plane": 1.188473070917683,
+    "lattice": 1.1655911471531426,
+    "mixed": 1.118083945105409,
+    "random": 1.1488835460861067,
+    "ring": 1.1003187966942543
    },
    "ac_hybrid": 0.6868902630956331,
-   "ac_m19": 0.5993934390563183,
-   "network_ms": 16.273449989967048,
-   "budget_ms": 1987.7332000178285,
+   "ac_m19": 0.5995378564056821,
+   "network_ms": 17.674700007773936,
+   "budget_ms": 1803.0903000035323,
    "share_above": 1.0,
    "parity_intensity": 8.417985554842744e-06,
    "params_note": "U-Net of 14 channels"
@@ -3142,7 +3586,7 @@
   "title": "Scaling programmable light fields for optical trapping"
  },
  "readiness": {
-  "product_version": "0.02.004",
+  "product_version": "0.02.005",
   "contracts": [
    {
     "id": "params-record",
@@ -3311,7 +3755,7 @@
   ],
   [
    "M17",
-   "three-plane network refined by volumetric 3D GS: median accuracy ratio 1.140 (quartiles 1.102 and 1.163) on 162 held-out volumes; taken from the committed metrics.json, not remeasured here",
+   "three-plane network refined by volumetric 3D GS: median accuracy ratio 1.140 (quartiles 1.103 and 1.163) on 162 held-out volumes; taken from the committed metrics.json, not remeasured here",
    "162 volumes",
    "tests/learned/test_m17_cgh_net.py; data/derived/models/metrics.json"
   ],
@@ -3335,7 +3779,7 @@
   ],
   [
    "B2",
-   "4 x 4 lattice, two columns moved by four bins in 13 frames: lowest transient intensity of a moving trap 0.923 (95 percent interval 0.916 to 0.930) of its mean against 0.644 (95 percent interval 0.584 to 0.703) for linear phase interpolation; the statistic is the companion manuscript's (mean over seeds with its 95 percent interval), 6 seeds",
+   "4 x 4 lattice, two columns moved by four bins in 13 frames: lowest transient intensity of a moving trap 0.967 (95 percent interval 0.960 to 0.974) of its mean against 0.644 (95 percent interval 0.584 to 0.703) for linear phase interpolation; the statistic is the companion manuscript's (mean over seeds with its 95 percent interval), 6 seeds",
    "6",
    "manuscripts/flicker-bounded-sequences/data/measure.py (flicker.json)"
   ],
