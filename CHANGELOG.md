@@ -3,10 +3,18 @@
 All notable changes to this product. Versions are X.XX.XXX (VERSION is the single source); every release is
 tagged.
 
-## [0.02.005], unreleased
+## [0.02.005], 2026-12-06
+
+The device-aware refinement stops at its fixed point, the flicker-bounded sequence moves the traps by equal steps per hologram by
+default, and the bake, the benchmark and the six publications are regenerated and versioned.
 
 ### Changed
 
+- The six publications are new versions on Zenodo, each re-derived from the 0.02.005 data and reviewed by a reader other than the
+  writers: the technical report v0.02.005 (10.5281/zenodo.24889298), device-aware refinement v0.06 (10.5281/zenodo.24889316),
+  flicker-bounded sequences v0.03 (10.5281/zenodo.24889337, retitled: the sequence now wins the transient dip on the acceptance task),
+  efficiency-uniformity continuation v0.03 (10.5281/zenodo.24889366, retitled: two losses on the ideal device), aberration-robust
+  hologram v0.03 (10.5281/zenodo.24889411) and learned warm start v0.04 (10.5281/zenodo.24889418).
 - Template 0.15.015 (with 0.15.014): `scripts/run_notebooks.py` copies `manuscripts/` into its check work tree (NB-092),
   `scripts/check_manuscript_depth.py` counts the values an abstract prints, the guided-story check starts the shared Pages preview
   at its mount (WB-021, `frontend/scripts/check_story_mode.mjs`, `tests/browser/story_preview_base.*`), and the bootstrap tests
