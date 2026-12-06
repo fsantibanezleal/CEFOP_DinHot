@@ -24,7 +24,7 @@ Frame 0 is a cold phase-fixed WGS of ``budget.iterations`` iterations; later fra
 The optimization drops the penalty form of the dossier's loss (``lambda sum (arg V - theta)^2``) for the hard lock,
 which is its ``lambda -> infinity`` limit.
 
-Time profile (0.02.005, backlog BL-054; sources in CAOS_MANAGE ``wip/dinhot/flicker-profile-sources-2026-11-29.md``). The
+Time profile (0.02.005). The
 SLM rearrangement papers step the traps by equal amounts per hologram and tie the transient dip to the largest step: Kim et al.
 2019 (Opt. Express 27, 2184, Sec. 2) bound the transient minimum by ``exp(-delta^2 / (2 w_0^2))`` for a step ``delta`` and pick the
 frame count so that ``delta << w_0``; Knottnerus et al. 2025 (SciPost Phys. 19, 118, arXiv 2501.01391, Sec. 3) take at most one
