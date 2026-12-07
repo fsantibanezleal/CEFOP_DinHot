@@ -133,8 +133,8 @@ export function deviceFinding(data: CaseData): (Finding & { ideal: { spread: num
     headline: both((l) => (l === 'en' ? `On the device, ${inSentence(nameOf(id, l))} spread rises from ${spreadText(ideal.spread, l)}% to ${spreadText(device.spread, l)}%` : `Dispersión del ${nameOf(id, l)}: de ${spreadText(ideal.spread, l)}% a ${spreadText(device.spread, l)}%`)),
     summary: both((l) =>
       l === 'en'
-        ? `${bits === null ? 'Unquantized' : `${bits}-bit`} phase, crosstalk and a fill factor of ${num(dev.fill_factor, l, 2)} cost ${num((ideal.eff - device.eff) * 100, l, 1)} points of efficiency${refFinal ? `; ${nameOf(ref, l)}, which models the device, holds ${spreadText(refFinal.rel_std_pct, l)}%` : ''}.`
-        : `${bits === null ? 'La fase sin cuantizar' : `La fase de ${bits} bits`}, la diafonía y un factor de llenado de ${num(dev.fill_factor, l, 2)} cuestan ${num((ideal.eff - device.eff) * 100, l, 1)} puntos de eficiencia${refFinal ? `; ${nameOf(ref, l)}, que modela el dispositivo, mantiene ${spreadText(refFinal.rel_std_pct, l)}%` : ''}.`,
+        ? `${bits === null ? 'Unquantized' : `${bits}-bit`} phase, crosstalk and a fill factor of ${num(dev.fill_factor, l, 2)} cost ${num((ideal.eff - device.eff) * 100, l, 1)} points of efficiency${refFinal ? `; ${short(ref, l)} holds ${spreadText(refFinal.rel_std_pct, l)}%` : ''}.`
+        : `${bits === null ? 'La fase sin cuantizar' : `La fase de ${bits} bits`}, la diafonía y un factor de llenado de ${num(dev.fill_factor, l, 2)} cuestan ${num((ideal.eff - device.eff) * 100, l, 1)} puntos de eficiencia${refFinal ? `; ${short(ref, l)} mantiene ${spreadText(refFinal.rel_std_pct, l)}%` : ''}.`,
     ),
     facts: [
       { label: both((l) => (l === 'en' ? `${nameOf(id, l)}: spread, ideal model` : `${nameOf(id, l)}: dispersión, modelo ideal`)), value: both((l) => `${spreadText(ideal.spread, l)} %`), source: traceSource(id, bi('trace: spread at the last iteration, ideal model', 'traza: dispersión en la última iteración, modelo ideal')) },

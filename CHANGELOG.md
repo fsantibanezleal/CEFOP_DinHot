@@ -16,7 +16,9 @@ The app names method B1 by its release name everywhere: the workbench, the bench
   paper.
 - The Methodology tab ("Device-aware CG refinement", "Refinamiento CG con dispositivo", the ladder's short name), the story's point
   label and headline ("Device-aware CG refinement", "Refinamiento CG": the ladder's Spanish short name ran 6 px past the chart at
-  390 px with the gate's wide font), and the prose of the benchmark caveat and claims, the implementation runs, and the methodology pages on the
+  390 px with the gate's wide font), the story's device step ("Device-aware CG refinement holds 6.99%": with the full name and
+  its clause "which models the device" the line under the headline wrapped and the stage covered 77.5 percent of the viewport at
+  1280, below the 80 percent floor of gate G21), and the prose of the benchmark caveat and claims, the implementation runs, and the methodology pages on the
   classical methods, feedback and optimization, and the device physics name B1 by the release name in both languages.
 - The method ladder figure of the documentation (`docs/assets/method-ladder.svg`) names B1 and B5 by their current names, one method
   per line.
