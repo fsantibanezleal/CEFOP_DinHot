@@ -34,8 +34,12 @@ const num = (v: number, lang: Lang, d: number) => formatNumber(v, lang, { decima
 export const wordCount = (text: string): number => text.trim().split(/\s+/).filter(Boolean).length;
 /** A name of a method in the page language: the catalog name, never the engine id alone. */
 const nameOf = (id: string, lang: Lang): string => methodName(id)[lang];
-/** A method's name where room is short (a point label, a headline): the device-aware WGS drops its "model of the device" tail. */
-const short = (id: string, l: Lang): string => (id === ID.B1 ? (l === 'en' ? 'Device-aware WGS' : 'WGS con dispositivo') : nameOf(id, l));
+/**
+ * A method's name where room is short (a point label, a headline): the device-aware conjugate-gradient refinement takes the ladder's
+ * short name in English and "Refinamiento CG" in Spanish (the ladder's "Refinamiento CG con dispositivo" ran 6 px past the drawing at
+ * 390 px with the gate's wide font, 0.02.006).
+ */
+const short = (id: string, l: Lang): string => (id === ID.B1 ? (l === 'en' ? 'Device-aware CG refinement' : 'Refinamiento CG') : nameOf(id, l));
 /** What a fact reads, in words: the quantity of the trace and the method it belongs to, never the artifact path. */
 const traceSource = (id: string, what: Tx): Tx => both((l) => `${what[l]}, ${nameOf(id, l)}`);
 type Tx = { en: string; es: string };
@@ -129,8 +133,8 @@ export function deviceFinding(data: CaseData): (Finding & { ideal: { spread: num
     headline: both((l) => (l === 'en' ? `On the device, ${inSentence(nameOf(id, l))} spread rises from ${spreadText(ideal.spread, l)}% to ${spreadText(device.spread, l)}%` : `Dispersión del ${nameOf(id, l)}: de ${spreadText(ideal.spread, l)}% a ${spreadText(device.spread, l)}%`)),
     summary: both((l) =>
       l === 'en'
-        ? `${bits === null ? 'Unquantized' : `${bits}-bit`} phase, crosstalk and a fill factor of ${num(dev.fill_factor, l, 2)} cost ${num((ideal.eff - device.eff) * 100, l, 1)} points of efficiency${refFinal ? `; ${nameOf(ref, l)}, which models the device, holds ${spreadText(refFinal.rel_std_pct, l)}%` : ''}.`
-        : `${bits === null ? 'La fase sin cuantizar' : `La fase de ${bits} bits`}, la diafonía y un factor de llenado de ${num(dev.fill_factor, l, 2)} cuestan ${num((ideal.eff - device.eff) * 100, l, 1)} puntos de eficiencia${refFinal ? `; ${nameOf(ref, l)}, que modela el dispositivo, mantiene ${spreadText(refFinal.rel_std_pct, l)}%` : ''}.`,
+        ? `${bits === null ? 'Unquantized' : `${bits}-bit`} phase, crosstalk and a fill factor of ${num(dev.fill_factor, l, 2)} cost ${num((ideal.eff - device.eff) * 100, l, 1)} points of efficiency${refFinal ? `; ${short(ref, l)} holds ${spreadText(refFinal.rel_std_pct, l)}%` : ''}.`
+        : `${bits === null ? 'La fase sin cuantizar' : `La fase de ${bits} bits`}, la diafonía y un factor de llenado de ${num(dev.fill_factor, l, 2)} cuestan ${num((ideal.eff - device.eff) * 100, l, 1)} puntos de eficiencia${refFinal ? `; ${short(ref, l)} mantiene ${spreadText(refFinal.rel_std_pct, l)}%` : ''}.`,
     ),
     facts: [
       { label: both((l) => (l === 'en' ? `${nameOf(id, l)}: spread, ideal model` : `${nameOf(id, l)}: dispersión, modelo ideal`)), value: both((l) => `${spreadText(ideal.spread, l)} %`), source: traceSource(id, bi('trace: spread at the last iteration, ideal model', 'traza: dispersión en la última iteración, modelo ideal')) },
