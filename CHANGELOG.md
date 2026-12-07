@@ -3,6 +3,35 @@
 All notable changes to this product. Versions are X.XX.XXX (VERSION is the single source); every release is
 tagged.
 
+## [0.02.006], 2026-12-07
+
+The app names method B1 by its release name everywhere: the workbench, the benchmark, the methodology and the story pages.
+
+### Fixed
+
+- The workbench still named B1 "Device-aware WGS" (Spanish "WGS con modelo del dispositivo") in the method chips of the rail, the
+  replay line under them, the optical-train callout, the head-up display and every view title, because its name table
+  (`frontend/src/workbench/model.ts`) was not changed by the 0.02.004 rename. It now reads "Device-aware conjugate-gradient
+  refinement" (Spanish "Refinamiento por gradiente conjugado con modelo del dispositivo"), the name of the ladder, the SDD and the
+  paper.
+- The Methodology tab, the story's short label and headline ("Device-aware CG refinement", "Refinamiento CG con dispositivo", the
+  ladder's short name), and the prose of the benchmark caveat and claims, the implementation runs, and the methodology pages on the
+  classical methods, feedback and optimization, and the device physics name B1 by the release name in both languages.
+- The method ladder figure of the documentation (`docs/assets/method-ladder.svg`) names B1 and B5 by their current names, one method
+  per line.
+
+### Data
+
+- The bake is re-stamped, not regenerated: no file of the engine (`data-pipeline/`, `models/`) changed since the tag v0.02.005, so
+  the 0.02.005 bake is the output of the 0.02.006 engine. The case manifests (`engine.version`), the index, the benchmark results and
+  the model metrics (`engine_version`) carry 0.02.006, and `data/derived/readiness.json` is recomputed (every contract keeps its
+  0.02.005 state). Every number of the app is the 0.02.005 number; the six publications of 0.02.005 stay current.
+
+### Added
+
+- Gate `frontend/src/content/methodology/b1-name.test.ts`: the ladder, the workbench table and the SDD row hold the release name, and
+  no source string or built file of the app carries an old name of B1 in either language.
+
 ## [0.02.005], 2026-12-06
 
 The device-aware refinement stops at its fixed point, the flicker-bounded sequence moves the traps by equal steps per hologram by

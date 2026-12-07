@@ -32,7 +32,7 @@ export const METHOD_NAMES: Record<string, Text> = {
   M17: { en: 'Unsupervised CNN', es: 'CNN no supervisada' },
   M18: { en: 'Optimal-transport MRAF', es: 'MRAF con transporte óptimo' },
   M19: { en: 'Multi-plane GS', es: 'GS multiplano' },
-  B1: { en: 'Device-aware WGS', es: 'WGS con modelo del dispositivo' },
+  B1: { en: 'Device-aware conjugate-gradient refinement', es: 'Refinamiento por gradiente conjugado con modelo del dispositivo' },
   B2: { en: 'Flicker-bounded sequence', es: 'Secuencia acotada por parpadeo' },
   B3: { en: 'Learned warm start', es: 'Arranque aprendido' },
   B4: { en: 'Aberration-robust hologram', es: 'Holograma robusto a aberraciones' },
