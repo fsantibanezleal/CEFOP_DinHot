@@ -34,8 +34,12 @@ const num = (v: number, lang: Lang, d: number) => formatNumber(v, lang, { decima
 export const wordCount = (text: string): number => text.trim().split(/\s+/).filter(Boolean).length;
 /** A name of a method in the page language: the catalog name, never the engine id alone. */
 const nameOf = (id: string, lang: Lang): string => methodName(id)[lang];
-/** A method's name where room is short (a point label, a headline): the device-aware conjugate-gradient refinement takes the ladder's short name. */
-const short = (id: string, l: Lang): string => (id === ID.B1 ? (l === 'en' ? 'Device-aware CG refinement' : 'Refinamiento CG con dispositivo') : nameOf(id, l));
+/**
+ * A method's name where room is short (a point label, a headline): the device-aware conjugate-gradient refinement takes the ladder's
+ * short name in English and "Refinamiento CG" in Spanish (the ladder's "Refinamiento CG con dispositivo" ran 6 px past the drawing at
+ * 390 px with the gate's wide font, 0.02.006).
+ */
+const short = (id: string, l: Lang): string => (id === ID.B1 ? (l === 'en' ? 'Device-aware CG refinement' : 'Refinamiento CG') : nameOf(id, l));
 /** What a fact reads, in words: the quantity of the trace and the method it belongs to, never the artifact path. */
 const traceSource = (id: string, what: Tx): Tx => both((l) => `${what[l]}, ${nameOf(id, l)}`);
 type Tx = { en: string; es: string };

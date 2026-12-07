@@ -14,8 +14,9 @@ The app names method B1 by its release name everywhere: the workbench, the bench
   (`frontend/src/workbench/model.ts`) was not changed by the 0.02.004 rename. It now reads "Device-aware conjugate-gradient
   refinement" (Spanish "Refinamiento por gradiente conjugado con modelo del dispositivo"), the name of the ladder, the SDD and the
   paper.
-- The Methodology tab, the story's short label and headline ("Device-aware CG refinement", "Refinamiento CG con dispositivo", the
-  ladder's short name), and the prose of the benchmark caveat and claims, the implementation runs, and the methodology pages on the
+- The Methodology tab ("Device-aware CG refinement", "Refinamiento CG con dispositivo", the ladder's short name), the story's point
+  label and headline ("Device-aware CG refinement", "Refinamiento CG": the ladder's Spanish short name ran 6 px past the chart at
+  390 px with the gate's wide font), and the prose of the benchmark caveat and claims, the implementation runs, and the methodology pages on the
   classical methods, feedback and optimization, and the device physics name B1 by the release name in both languages.
 - The method ladder figure of the documentation (`docs/assets/method-ladder.svg`) names B1 and B5 by their current names, one method
   per line.
