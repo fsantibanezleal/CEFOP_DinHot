@@ -182,7 +182,7 @@ describe('the headlines are computed from the artifacts', () => {
     expect(f.best.method).toBe('B1');
     expect(f.gs.method).toBe(WEIGHTED_GS);
     expect(f.fixed.method).toBe('M07');
-    expect(f.headline.en).toBe(`Device-aware WGS: ${spreadText(row('B1').rel_std_pct.median, 'en')}% spread against ${spreadText(row('M06').rel_std_pct.median, 'en')}% for Weighted GS`);
+    expect(f.headline.en).toBe(`Device-aware CG refinement: ${spreadText(row('B1').rel_std_pct.median, 'en')}% spread against ${spreadText(row('M06').rel_std_pct.median, 'en')}% for Weighted GS`);
     for (const lang of ['en', 'es'] as const) {
       const s = f.summary[lang];
       expect(s).toContain(`${row('B1').n_seeds}, ${row('M06').n_seeds} ${lang === 'es' ? 'y' : 'and'} ${row('M07').n_seeds}`);
@@ -484,7 +484,7 @@ describe('the stage floor on a phone follows the band', () => {
 
 describe('the compared pair labels its dots apart (gate G10, 1280 in Spanish with the wide font)', () => {
   it('adversarial: the upper dot labels above itself and the lower one below, so the blocks never meet between the dots', () => {
-    // the 0.02.003 full gate: the device-aware WGS name above its dot met the weighted GS quartile line below the dot just above it
+    // the 0.02.003 full gate: the B1 name above its dot met the weighted GS quartile line below the dot just above it
     const upper = pairLabelOffsets(200, 226, 40, 500);
     const lower = pairLabelOffsets(226, 200, 40, 500);
     expect(upper.name).toBeLessThan(0);

@@ -80,7 +80,7 @@ export function Methodology() {
               id: 'proposed',
               label: t('Proposed methods', 'Métodos propuestos'),
               tabs: [
-                { id: 'device-aware-wgs', label: t('Device-aware WGS', 'WGS consciente del dispositivo'), content: <Bs1Topic /> },
+                { id: 'device-aware-wgs', label: t('Device-aware CG refinement', 'Refinamiento CG con dispositivo'), content: <Bs1Topic /> },
                 { id: 'flicker-bounded', label: t('Flicker-bounded sequence', 'Secuencia acotada en parpadeo'), content: <Bs2Topic /> },
                 { id: 'learned-warm-start', label: t('Learned warm start, refuted', 'Arranque aprendido, refutado'), content: <Bs3Topic /> },
                 { id: 'robust-hologram', label: t('Aberration-robust hologram', 'Holograma robusto a aberraciones'), content: <Bs4Topic /> },
