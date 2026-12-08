@@ -6,7 +6,7 @@
   "n_traps": 100,
   "task": "10 x 10 square lattice, 8 bins apart, 256 x 256 pixels padded 2, Gaussian beam, 850 nm",
   "workers": 10,
-  "engine_version": "0.02.005",
+  "engine_version": "0.02.008",
   "runs": [
    {
     "parts": "main,rivals,ablation,identity,timing,stored",
@@ -32,6 +32,11 @@
     "parts": "stored",
     "only_variants": "",
     "wall_clock_s": 0.020406399999046698
+   },
+   {
+    "parts": "stored",
+    "only_variants": "",
+    "wall_clock_s": 0.579961400013417
    }
   ],
   "command": ".venv-pipeline/Scripts/python.exe manuscripts/efficiency-uniformity-front/data/measure.py --seeds 8 --seeds-abl 5 --seeds-timing 3"
@@ -8418,7 +8423,7 @@
   "trials": 20
  },
  "stored": {
-  "engine_version": "0.02.005",
+  "engine_version": "0.02.008",
   "n_rows": 1404,
   "seeds": 20,
   "geometries": [

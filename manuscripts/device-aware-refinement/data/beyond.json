@@ -1,5 +1,5 @@
 {
- "engine_version": "0.02.005",
+ "engine_version": "0.02.008",
  "bs1_crosstalk": {
   "label": "crosstalk device",
   "device": {
@@ -1918,7 +1918,7 @@
  },
  "bake": {
   "C08_device_limited": {
-   "engine_version": "0.02.005",
+   "engine_version": "0.02.008",
    "seed": 20261028,
    "params": {
     "n_pix": 128,
@@ -1980,7 +1980,7 @@
    "seeds_mean_ratio": 2.0342637581760887
   },
   "C10_rearrangement": {
-   "engine_version": "0.02.005",
+   "engine_version": "0.02.008",
    "seed": 20261028,
    "params": {
     "n_pix": 256,
@@ -2024,7 +2024,7 @@
   "win_min_seeds": 5,
   "win_min_diff_pct": 0.01,
   "schema": "dinhot.benchmark/v1",
-  "engine_version": "0.02.005",
+  "engine_version": "0.02.008",
   "devices": {
    "device": [
     {
