@@ -8,6 +8,7 @@ import { useCallback, useRef, useState } from 'react';
 import { loadManifest } from '../../api/artifacts';
 import type { BenchmarkResults, CaseManifest } from '../../lib/contract.types';
 import { getEngine, type Engine } from '../../workbench/engine';
+import { shortReason } from '../../workbench/gpuReasons';
 import { P } from '../bi';
 import { median } from './data';
 import { Note, Ready, TableWrap, useBench, useNum, WRAP } from './shared';
@@ -195,7 +196,7 @@ function Result({ out, matrixSeconds, n, d }: { out: Outcome; matrixSeconds: num
               <tr>
                 <td className="caos-col-text">{es ? 'Motor de cálculo' : 'Backend'}</td>
                 <td>{out.backend.toUpperCase()}</td>
-                <td className="caos-col-text" style={{ ...WRAP, whiteSpace: 'normal' }}>{out.fallbackReason ?? (out.backend === 'gpu' ? (es ? 'WebGPU coincidió con la CPU en la comprobación de la corrida' : 'WebGPU agreed with the CPU in the run\'s own check') : '-')}</td>
+                <td className="caos-col-text" style={{ ...WRAP, whiteSpace: 'normal' }} title={out.fallbackReason ?? undefined}>{out.fallbackReason ? (es ? `WebGPU no disponible: ${shortReason(out.fallbackReason, 'es')}` : `WebGPU unavailable: ${shortReason(out.fallbackReason)}`) : (out.backend === 'gpu' ? (es ? 'WebGPU coincidió con la CPU en la comprobación de la corrida' : 'WebGPU agreed with the CPU in the run\'s own check') : '-')}</td>
               </tr>
               <tr>
                 <td className="caos-col-text">{es ? 'Dónde se fue el tiempo, última corrida (ms)' : 'Where the time went, last run (ms)'}</td>

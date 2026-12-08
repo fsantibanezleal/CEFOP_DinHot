@@ -39,6 +39,7 @@ import { ActionsContext, CASE_ROWS, LOADING, localizeDecimals, Pending, type Act
 import { coeffArray, J_MAX } from './zernike';
 import './workbench.css';
 import { ID } from '../lib/methodIds';
+import { shortReason } from './gpuReasons';
 
 interface Rail {
   caseId: string;
@@ -100,20 +101,8 @@ const RAIL_WIDTH = 268;
 const sameJson = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
 
-/** The first clause of an engine message, for a rail line a few words wide; the full text stays in the title and the backend hint. */
-/** The engine's WebGPU reasons (in English, from engine/holo/gpu) as the rail says them, in the reader's language. */
-const GPU_REASONS: { starts: string; en: string; es: string }[] = [
-  { starts: 'WebGPU has no adapter', en: 'the browser offers no WebGPU adapter', es: 'el navegador no ofrece un adaptador WebGPU' },
-  { starts: 'WebGPU is not available', en: 'the browser offers no WebGPU', es: 'el navegador no ofrece WebGPU' },
-  { starts: 'a shaped-field target has no WebGPU path', en: 'a shaped field has no WebGPU path', es: 'un campo con forma no tiene ruta WebGPU' },
-  { starts: 'the case device model', en: 'the case device model runs on the CPU only', es: 'el modelo del dispositivo del caso corre sólo en CPU' },
-];
-export function shortReason(reason: string, lang: 'en' | 'es' = 'en'): string {
-  const known = GPU_REASONS.find((r) => reason.startsWith(r.starts));
-  if (known) return known[lang];
-  const head = reason.split(/[:(]/)[0].trim();
-  return head.length > 48 ? `${head.slice(0, 45).trim()}...` : head;
-}
+/** The engine's WebGPU reasons in the reader's language (gpuReasons.ts); the full English text stays in the title of the note. */
+export { shortReason };
 const backendReason = (reason: string | null): string | undefined => reason ?? undefined;
 
 /** One line in the rail: which backend computed the picture on screen, or what the browser offers when nothing has run yet. */
