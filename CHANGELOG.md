@@ -3,6 +3,29 @@
 All notable changes to this product. Versions are X.XX.XXX (VERSION is the single source); every release is
 tagged.
 
+## [0.02.008], 2026-12-08
+
+The technical report is published again at the release version, with B1 named as the product names it.
+
+### Fixed
+
+- The acceptance-gate paragraph of B1 in the technical report (`manuscripts/holographic-trap-studio/tex/sec_methods_e.tex`)
+  still called the method "the device-aware weighted GS", its name until 0.02.003; it now reads "the device-aware
+  conjugate-gradient refinement". The 0.02.006 rename searched the app's sources and not the LaTeX ones. The same old name in a
+  comment that `manuscripts/device-aware-refinement/data/b1_weights_geo.py` writes into `b1geo_numbers.tex` (not printed) is
+  fixed too.
+- The technical report stayed at v0.02.005 through the app releases 0.02.006 and 0.02.007, and `scripts/check_manuscripts.py
+  --release` requires it at the release version. Version v0.02.008 of the report (header 8 December 2026) is published on Zenodo
+  with this release: 10.5281/zenodo.24962197 (concept 10.5281/zenodo.23788731). The protocol now prints 0.02.004 as the version whose changelog records the
+  benchmark's win rule, where a current-version macro had printed 0.02.005 and then 0.02.008 (independent review, finding F1).
+
+### Data
+
+- The bake is re-stamped, not regenerated: no engine file changed since v0.02.005 (`data-pipeline/`, `models/`,
+  `frontend/src/engine/`); the manifests, the index, the benchmark results and the model metrics carry 0.02.008 and readiness is
+  recomputed with every state unchanged. The manuscript numbers are re-extracted (`scripts/extract_manuscripts.py
+  --skip-engine`): only the version strings and the test count (1519 to 1550) change.
+
 ## [0.02.007], 2026-12-07
 
 The app says why WebGPU is not used in the reader's language, for every reason the engine can give.
