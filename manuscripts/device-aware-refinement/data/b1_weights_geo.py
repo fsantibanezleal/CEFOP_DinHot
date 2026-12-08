@@ -69,7 +69,7 @@ def write() -> None:
              r"Geometry & $\sigma$ with weights (\%) & $\sigma$ default (\%) & $\sigma$ Schroff (\%) & $e$ with & $e$ default & $e$ Schroff & "
              r"seeds default below weights & seeds default below Schroff\\",
              r"\midrule"]
-    macros = ["% Device-aware WGS with and without the weight update on the benchmark lattices, C08 device (data/b1_weights_geo.py).\n"]
+    macros = ["% Device-aware conjugate-gradient refinement with and without the weight update on the benchmark lattices, C08 device (data/b1_weights_geo.py).\n"]
     for g in GEOS:
         sel = [r for r in rows if r["geometry"] == g and r["device"]]
         med = {k: {f: statistics.median(r[k][f] for r in sel) for f in ("sigma", "eff")} for k, _ in VARIANTS}
