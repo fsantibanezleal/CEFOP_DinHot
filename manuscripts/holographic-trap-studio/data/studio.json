@@ -1,5 +1,5 @@
 {
- "product_version": "0.02.005",
+ "product_version": "0.02.008",
  "ladder": [
   {
    "id": "M01",
@@ -1761,7 +1761,7 @@
  ],
  "benchmark": {
   "schema": "dinhot.benchmark/v1",
-  "engine_version": "0.02.005",
+  "engine_version": "0.02.008",
   "grids": [
    128,
    256
@@ -3586,7 +3586,7 @@
   "title": "Scaling programmable light fields for optical trapping"
  },
  "readiness": {
-  "product_version": "0.02.005",
+  "product_version": "0.02.008",
   "contracts": [
    {
     "id": "params-record",
